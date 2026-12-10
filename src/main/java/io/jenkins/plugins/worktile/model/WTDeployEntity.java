@@ -1,5 +1,7 @@
 package io.jenkins.plugins.worktile.model;
 
+import com.google.gson.annotations.SerializedName;
+
 import hudson.EnvVars;
 import hudson.FilePath;
 import hudson.model.Run;
@@ -15,6 +17,8 @@ public class WTDeployEntity {
     public long startAt;
     public long endAt;
     public long duration;
+    // Open API v2 expects workitem_identifiers (not work_item_identifiers).
+    @SerializedName("workitem_identifiers")
     public String[] workItemIdentifiers;
 
     public static WTDeployEntity from(Run<?, ?> run, FilePath workspace, TaskListener listener, String releaseName,

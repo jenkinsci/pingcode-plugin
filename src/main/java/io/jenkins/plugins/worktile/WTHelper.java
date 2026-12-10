@@ -40,8 +40,8 @@ public class WTHelper {
         return StringUtils.isBlank(value);
     }
 
-    public static String apiV1(String endpoint) {
-        return endpoint + "/v1";
+    public static String apiV2(String endpoint) {
+        return endpoint + "/v2";
     }
 
     public static String prettyJSON(Object object) {

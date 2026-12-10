@@ -20,7 +20,7 @@ public class WTRestService {
 
     public WTRestService() {
         this(//
-                WTHelper.apiV1(WTGlobalConfiguration.get().getEndpoint()), //
+                WTHelper.apiV2(WTGlobalConfiguration.get().getEndpoint()), //
                 WTGlobalConfiguration.get().getClientId(), //
                 SecretResolver.getSecretOf(WTGlobalConfiguration.get().getCredentialsId()).get()//
         );

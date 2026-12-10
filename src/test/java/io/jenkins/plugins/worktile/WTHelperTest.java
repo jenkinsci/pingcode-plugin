@@ -24,6 +24,11 @@ public class WTHelperTest {
     }
 
     @Test
+    public void testApiV2() {
+        assertEquals("https://open.pingcode.com/v2", WTHelper.apiV2("https://open.pingcode.com"));
+    }
+
+    @Test
     public void testGetWorkItems() {
         /* pattern */
         List<String> items1 = WTHelper.formatWorkItems(Arrays.asList("#PLM-000", "#PLM-0001"));

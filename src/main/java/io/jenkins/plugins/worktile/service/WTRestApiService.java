@@ -32,20 +32,20 @@ public class WTRestApiService implements BuildClient, DeployClient, EnvironmentC
 
   @Override
   public Object createBuild(WTBuildEntity entity) throws IOException, WTRestException {
-    String path = this.baseURL + "/build/builds";
+    String path = this.baseURL + "/devops/builds";
     return this.apiConnection.executePost(path, entity);
   }
 
   @Override
   public Object createDeploy(WTDeployEntity entity) throws IOException, WTRestException {
-    String path = this.baseURL + "/release/deploys";
+    String path = this.baseURL + "/devops/deploys";
     return this.apiConnection.executePost(path, entity);
   }
 
   @Override
   public WTPaginationResponse<WTEnvironmentSchema> listEnvironments()
       throws IOException, WTRestException {
-    String path = this.baseURL + "/release/environments?page_index=0&page_size=100";
+    String path = this.baseURL + "/devops/environments?page_index=0&page_size=100";
     String json = this.apiConnection.executeGet(path);
     return gson.fromJson(
         json, new TypeToken<WTPaginationResponse<WTEnvironmentSchema>>() {}.getType());
@@ -53,7 +53,7 @@ public class WTRestApiService implements BuildClient, DeployClient, EnvironmentC
 
   @Override
   public WTEnvironmentSchema getEnvironmentByName(String name) throws IOException, WTRestException {
-    String path = this.baseURL + "/release/environments?page_index=0&page_size=100&name=" + name;
+    String path = this.baseURL + "/devops/environments?page_index=0&page_size=100&name=" + name;
     String json = this.apiConnection.executeGet(path);
     WTPaginationResponse<WTEnvironmentSchema> response =
         gson.fromJson(
@@ -63,7 +63,7 @@ public class WTRestApiService implements BuildClient, DeployClient, EnvironmentC
 
   @Override
   public WTEnvironmentSchema deleteEnvironment(String id) throws IOException, WTRestException {
-    String path = this.baseURL + "/release/environments/" + id;
+    String path = this.baseURL + "/devops/environments/" + id;
     String json = this.apiConnection.executeDelete(path);
     return gson.fromJson(json, WTEnvironmentSchema.class);
   }
@@ -71,7 +71,7 @@ public class WTRestApiService implements BuildClient, DeployClient, EnvironmentC
   @Override
   public WTEnvironmentSchema createEnvironment(WTEnvironmentEntity entity)
       throws IOException, WTRestException {
-    String path = this.baseURL + "/release/environments";
+    String path = this.baseURL + "/devops/environments";
     String json = this.apiConnection.executePost(path, entity);
     return gson.fromJson(json, WTEnvironmentSchema.class);
   }
