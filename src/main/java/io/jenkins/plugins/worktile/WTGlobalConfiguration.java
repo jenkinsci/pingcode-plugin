@@ -136,7 +136,7 @@ public class WTGlobalConfiguration extends GlobalConfiguration {
         if (!secret.isPresent()) {
             return FormValidation.error(Messages.WTGlobalConfig_CredentialsIdNotSelectOrError());
         }
-        WTRestService service = new WTRestService(WTHelper.apiV1(endpoint), clientId, secret.get());
+        WTRestService service = new WTRestService(WTHelper.apiV2(endpoint), clientId, secret.get());
 
         try {
             service.doConnectTest();

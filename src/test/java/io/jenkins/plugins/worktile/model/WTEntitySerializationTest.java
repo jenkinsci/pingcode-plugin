@@ -1,0 +1,41 @@
+package io.jenkins.plugins.worktile.model;
+
+import com.google.gson.FieldNamingPolicy;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
+import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+public class WTEntitySerializationTest {
+
+    private final Gson gson =
+            new GsonBuilder()
+                    .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+                    .create();
+
+    @Test
+    public void buildEntityUsesWorkitemIdentifiersForApiV2() {
+        WTBuildEntity entity = new WTBuildEntity();
+        entity.workItemIdentifiers = new String[] {"FLW-24923"};
+
+        JsonObject json = gson.toJsonTree(entity).getAsJsonObject();
+        assertTrue(json.has("workitem_identifiers"));
+        assertFalse(json.has("work_item_identifiers"));
+        assertEquals("FLW-24923", json.getAsJsonArray("workitem_identifiers").get(0).getAsString());
+    }
+
+    @Test
+    public void deployEntityUsesWorkitemIdentifiersForApiV2() {
+        WTDeployEntity entity = new WTDeployEntity();
+        entity.workItemIdentifiers = new String[] {"FLW-24923"};
+
+        JsonObject json = gson.toJsonTree(entity).getAsJsonObject();
+        assertTrue(json.has("workitem_identifiers"));
+        assertFalse(json.has("work_item_identifiers"));
+        assertEquals("FLW-24923", json.getAsJsonArray("workitem_identifiers").get(0).getAsString());
+    }
+}

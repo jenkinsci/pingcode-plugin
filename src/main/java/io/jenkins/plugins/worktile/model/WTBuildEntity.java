@@ -2,6 +2,8 @@ package io.jenkins.plugins.worktile.model;
 
 import org.jenkinsci.plugins.workflow.job.WorkflowRun;
 
+import com.google.gson.annotations.SerializedName;
+
 import hudson.EnvVars;
 import hudson.FilePath;
 import hudson.model.AbstractBuild;
@@ -18,6 +20,8 @@ public class WTBuildEntity {
     public String resultOverview;
     public String resultUrl;
     public String status;
+    // Open API v2 expects workitem_identifiers (not work_item_identifiers).
+    @SerializedName("workitem_identifiers")
     public String[] workItemIdentifiers;
     public long startAt;
     public long endAt;

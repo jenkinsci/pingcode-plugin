@@ -45,11 +45,13 @@ Using `#ID`in your commit messages, branch names and pull request titles, then t
    - Permission - The range of data that can be accessed. Give `DevOps data integration: Build` and `DevOps data integration: Delivery` read and write permission.
 5. Copy Client ID and Client Secret.
 
+The plugin talks to PingCode Open API **v2** (`{endpoint}/v2/...`), including `/v2/auth/token`, `/v2/devops/builds`, `/v2/devops/deploys`, and `/v2/devops/environments`.
+
 ### Configure Plugin
 
 1. On the left navigation bar > `Manage Jenkins` > `Configure System` > `PingCode application`.
 2. Enter the following information:
-    - `Endpoint` - The URL of PingCode REST API. The default value is `https://open.pingcode.com`.
+    - `Endpoint` - The URL of PingCode REST API root (without `/v1` or `/v2`). The default value is `https://open.pingcode.com`.
     - `Client id` - Copy from PingCode `Custom application` page (Client ID column).
     - `Client secret` - Click Add > Jenkins
       - For Kind, select `Secret text`.
