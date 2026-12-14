@@ -1,4 +1,4 @@
-package io.jenkins.plugins.worktile.service;
+package io.jenkins.plugins.worktile.sync;
 
 import hudson.AbortException;
 import hudson.FilePath;
@@ -7,22 +7,19 @@ import hudson.model.TaskListener;
 import io.jenkins.plugins.worktile.WTLogger;
 import io.jenkins.plugins.worktile.model.WTDeployEntity;
 import io.jenkins.plugins.worktile.model.WTRestException;
+import io.jenkins.plugins.worktile.service.WTRestService;
 
 /**
- * Shared deploy sync path for Freestyle and Pipeline notifiers/steps.
- * WT* and PC* entry points keep their own UI/DSL bindings and delegate here.
+ * Orchestrates deploy payload creation and idempotent sync to PingCode.
+ * WT*/PC* notifiers and pipeline steps delegate here.
  */
-public final class DeployRecordSender {
+public final class DeploySync {
 
-    private static final String ENV_EXISTS_CODE = "100105";
+    static final String ENV_EXISTS_CODE = "100105";
 
-    private DeployRecordSender() {
+    private DeploySync() {
     }
 
-    /**
-     * @param productLabel log brand, e.g. {@code pingcode} or {@code worktile}
-     * @param failOnError  when true, abort on non-benign errors (Pipeline); Freestyle passes false
-     */
     public static void send(
             Run<?, ?> run,
             FilePath workspace,
@@ -34,7 +31,7 @@ public final class DeployRecordSender {
             String environmentName,
             boolean tagged,
             boolean failOnError,
-            String productLabel)
+            ProductBrand brand)
             throws AbortException {
         WTLogger logger = new WTLogger(listener);
         WTRestService service = new WTRestService();
@@ -59,6 +56,7 @@ public final class DeployRecordSender {
                 specifiedWorkItems,
                 envId,
                 tagged);
+        String productLabel = brand.label();
         logger.info("Will send data to " + productLabel + ": " + entity.toString());
         try {
             boolean updated = service.syncDeploy(run, entity);
@@ -74,7 +72,7 @@ public final class DeployRecordSender {
         }
     }
 
-    private static boolean shouldAbort(Exception exception) {
+    static boolean shouldAbort(Exception exception) {
         if (exception instanceof WTRestException) {
             return !ENV_EXISTS_CODE.equals(((WTRestException) exception).getCode());
         }
