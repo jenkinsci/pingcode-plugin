@@ -63,7 +63,12 @@ The plugin talks to PingCode Open API **v2** (`{endpoint}/v2/...`), including `/
 
 ## Usage
 
-The Jenkins plugin supports two styles of Jenkins items: `Freestyle project` and `pipeline`.
+The Jenkins plugin supports **Freestyle**, **Scripted Pipeline**, and **Declarative Pipeline**.
+Worktile-named steps (`worktileBuildRecord` / `worktileDeployRecord`) remain available for compatibility;
+prefer the PingCode-named steps for new jobs.
+
+Build and deploy sync are **idempotent for the same Jenkins run**: repeating the step updates the
+existing PingCode record instead of creating duplicates (deploy ids are remembered per environment).
 
 ### Freestyle project
 
@@ -108,7 +113,37 @@ The Jenkins plugin supports two styles of Jenkins items: `Freestyle project` and
 
 #### Pipeline Project
 
-##### Send build information
+##### Declarative Pipeline (recommended)
+
+```syntaxhighlighter-pre
+pipeline {
+    agent any
+    stages {
+        stage('Build') {
+            steps {
+                checkout scm
+                sh 'echo build'
+            }
+        }
+    }
+    post {
+        always {
+            pingcodeBuildRecord(
+                specifiedWorkItems: 'PLM-100,PLM-101',
+                failOnError: false
+            )
+            pingcodeDeployRecord(
+                releaseName: "release-${env.BUILD_ID}",
+                environmentName: 'Product',
+                specifiedWorkItems: 'PLM-100,PLM-101',
+                failOnError: false
+            )
+        }
+    }
+}
+```
+
+##### Scripted Pipeline — send build information
 
   This is an example snippet of a very simple "build" stage set up in a Jenkinsfile. When the pipeline is triggered, it will post the build information to PingCode. If there is a PingCode `#ID` in branch name, commit message or pull request title, you will get views in PingCode agile project about what happening on build.
 
@@ -146,7 +181,7 @@ The Jenkins plugin supports two styles of Jenkins items: `Freestyle project` and
 - `workItemIdentifiers` - Optional. list of work item identifiers. If it is empty then the command will get the work item identifiers in the SCM.
 - `failOnError` - Optional. When the value is true, if the process of sending build data to PingCode fails, the entire build will be marked as failed in Jenkins, otherwise Jenkins' build results will not be affected by it. The default value is false.
 
-##### Send deployment information
+##### Scripted Pipeline — send deployment information
 
   Below is an example of a very simple "deployment" stage set up in a Jenkinsfile. When the pipeline is triggered, it will post the deployment information to PingCode. If there is a PingCode `#ID` in branch name, commit message or pull request title, you will get views in PingCode agile project about what happening on deployment.
 
