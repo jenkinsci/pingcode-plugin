@@ -11,8 +11,7 @@ import hudson.tasks.BuildStepDescriptor;
 import hudson.tasks.BuildStepMonitor;
 import hudson.tasks.Notifier;
 import hudson.tasks.Publisher;
-import io.jenkins.plugins.worktile.model.WTBuildEntity;
-import io.jenkins.plugins.worktile.service.WTRestService;
+import io.jenkins.plugins.worktile.service.BuildRecordSender;
 import jenkins.tasks.SimpleBuildStep;
 import net.sf.json.JSONObject;
 import org.jetbrains.annotations.NotNull;
@@ -72,24 +71,17 @@ public class PCBuildNotifier extends Notifier implements SimpleBuildStep {
     @Override
     public void perform(@Nonnull Run<?, ?> run, @Nonnull FilePath workspace, @Nonnull Launcher launcher,
             @Nonnull TaskListener listener) throws IOException, InternalError {
-        this.createBuild(run, workspace, listener);
-    }
-
-    private void createBuild(Run<?, ?> run, FilePath workspace, @Nonnull TaskListener listener) throws IOException {
-        WTLogger logger = new WTLogger(listener);
-        WTBuildEntity entity = WTBuildEntity.from(run, workspace, listener, getOverview(), getDefaultSummary(),
-                getResultURL(), getSpecifiedWorkItems());
-
-        WTRestService service = new WTRestService();
-        logger.info("Will send data to pingcode: " + entity.toString());
-        try {
-            boolean updated = service.syncBuild(run, entity);
-            logger.info(updated ? "Update pingcode build record successfully."
-                    : "Create pingcode build record successfully.");
-        } //
-        catch (Exception error) {
-            logger.error(error.getMessage());
-        }
+        BuildRecordSender.send(
+                run,
+                workspace,
+                listener,
+                null,
+                getOverview(),
+                getDefaultSummary(),
+                getResultURL(),
+                getSpecifiedWorkItems(),
+                false,
+                "pingcode");
     }
 
     public String getOverview() {

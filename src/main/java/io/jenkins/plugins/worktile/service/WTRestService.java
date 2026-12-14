@@ -84,6 +84,19 @@ public class WTRestService {
         this.getWTRestService().createDeploy(entity);
     }
 
+    /**
+     * Resolve an environment by name, creating it when missing.
+     *
+     * @return environment id
+     */
+    public String ensureEnvironmentId(String name) throws IOException, WTRestException {
+        WTEnvironmentSchema schema = getEnvironmentByName(name);
+        if (schema == null) {
+            schema = createEnvironment(new WTEnvironmentEntity(name));
+        }
+        return schema.id;
+    }
+
     public WTPaginationResponse<WTEnvironmentSchema> listEnvironments() throws IOException, WTRestException {
         return this.getWTRestService().listEnvironments();
     }
