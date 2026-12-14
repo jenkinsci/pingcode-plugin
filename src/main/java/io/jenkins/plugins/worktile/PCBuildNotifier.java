@@ -11,7 +11,8 @@ import hudson.tasks.BuildStepDescriptor;
 import hudson.tasks.BuildStepMonitor;
 import hudson.tasks.Notifier;
 import hudson.tasks.Publisher;
-import io.jenkins.plugins.worktile.service.BuildRecordSender;
+import io.jenkins.plugins.worktile.sync.BuildSync;
+import io.jenkins.plugins.worktile.sync.ProductBrand;
 import jenkins.tasks.SimpleBuildStep;
 import net.sf.json.JSONObject;
 import org.jetbrains.annotations.NotNull;
@@ -71,7 +72,7 @@ public class PCBuildNotifier extends Notifier implements SimpleBuildStep {
     @Override
     public void perform(@Nonnull Run<?, ?> run, @Nonnull FilePath workspace, @Nonnull Launcher launcher,
             @Nonnull TaskListener listener) throws IOException, InternalError {
-        BuildRecordSender.send(
+        BuildSync.send(
                 run,
                 workspace,
                 listener,
@@ -81,7 +82,7 @@ public class PCBuildNotifier extends Notifier implements SimpleBuildStep {
                 getResultURL(),
                 getSpecifiedWorkItems(),
                 false,
-                "pingcode");
+                ProductBrand.PINGCODE);
     }
 
     public String getOverview() {

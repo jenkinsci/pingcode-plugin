@@ -20,7 +20,8 @@ import hudson.FilePath;
 import hudson.Launcher;
 import hudson.model.Run;
 import hudson.model.TaskListener;
-import io.jenkins.plugins.worktile.service.BuildRecordSender;
+import io.jenkins.plugins.worktile.sync.BuildSync;
+import io.jenkins.plugins.worktile.sync.ProductBrand;
 
 public class PCSendBuildStep extends Step implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -68,7 +69,7 @@ public class PCSendBuildStep extends Step implements Serializable {
             Run<?, ?> run = getContext().get(Run.class);
             TaskListener listener = getContext().get(TaskListener.class);
             FilePath workspace = getContext().get(FilePath.class);
-            BuildRecordSender.send(
+            BuildSync.send(
                     run,
                     workspace,
                     listener,
@@ -78,7 +79,7 @@ public class PCSendBuildStep extends Step implements Serializable {
                     step.resultURL,
                     step.specifiedWorkItems,
                     step.failOnError,
-                    "pingcode");
+                    ProductBrand.PINGCODE);
             return true;
         }
     }

@@ -6,7 +6,8 @@ import hudson.Extension;
 import hudson.FilePath;
 import hudson.model.Run;
 import hudson.model.TaskListener;
-import io.jenkins.plugins.worktile.service.DeployRecordSender;
+import io.jenkins.plugins.worktile.sync.DeploySync;
+import io.jenkins.plugins.worktile.sync.ProductBrand;
 import org.jenkinsci.plugins.workflow.steps.Step;
 import org.jenkinsci.plugins.workflow.steps.StepContext;
 import org.jenkinsci.plugins.workflow.steps.StepDescriptor;
@@ -66,7 +67,7 @@ public class WTSendDeployStep extends Step implements Serializable {
             Run<?, ?> run = getContext().get(Run.class);
             FilePath workspace = getContext().get(FilePath.class);
             TaskListener listener = getContext().get(TaskListener.class);
-            DeployRecordSender.send(
+            DeploySync.send(
                     run,
                     workspace,
                     listener,
@@ -77,7 +78,7 @@ public class WTSendDeployStep extends Step implements Serializable {
                     step.environmentName,
                     step.isTagged,
                     step.failOnError,
-                    "worktile");
+                    ProductBrand.WORKTILE);
             return true;
         }
     }

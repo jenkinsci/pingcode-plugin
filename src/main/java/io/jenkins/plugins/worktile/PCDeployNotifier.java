@@ -11,7 +11,8 @@ import hudson.tasks.BuildStepDescriptor;
 import hudson.tasks.Notifier;
 import hudson.tasks.Publisher;
 import hudson.util.FormValidation;
-import io.jenkins.plugins.worktile.service.DeployRecordSender;
+import io.jenkins.plugins.worktile.sync.DeploySync;
+import io.jenkins.plugins.worktile.sync.ProductBrand;
 import jenkins.tasks.SimpleBuildStep;
 import net.sf.json.JSONObject;
 import org.jetbrains.annotations.NotNull;
@@ -52,7 +53,7 @@ public class PCDeployNotifier extends Notifier implements SimpleBuildStep {
     @Override
     public void perform(@NotNull Run<?, ?> run, @NotNull FilePath workspace, @NotNull Launcher launcher,
             @NotNull TaskListener listener) {
-        DeployRecordSender.send(
+        DeploySync.send(
                 run,
                 workspace,
                 listener,
@@ -63,7 +64,7 @@ public class PCDeployNotifier extends Notifier implements SimpleBuildStep {
                 getEnvironmentName(),
                 tagged,
                 false,
-                "pingcode");
+                ProductBrand.PINGCODE);
     }
 
     public String getReleaseName() {

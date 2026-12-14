@@ -1,4 +1,4 @@
-package io.jenkins.plugins.worktile.service;
+package io.jenkins.plugins.worktile.sync;
 
 import hudson.AbortException;
 import hudson.FilePath;
@@ -6,20 +6,17 @@ import hudson.model.Run;
 import hudson.model.TaskListener;
 import io.jenkins.plugins.worktile.WTLogger;
 import io.jenkins.plugins.worktile.model.WTBuildEntity;
+import io.jenkins.plugins.worktile.service.WTRestService;
 
 /**
- * Shared create/update path for Freestyle and Pipeline build notifiers/steps.
- * WT* and PC* entry points keep their own UI/DSL bindings and delegate here.
+ * Orchestrates build payload creation and idempotent sync to PingCode.
+ * WT*/PC* notifiers and pipeline steps delegate here.
  */
-public final class BuildRecordSender {
+public final class BuildSync {
 
-    private BuildRecordSender() {
+    private BuildSync() {
     }
 
-    /**
-     * @param productLabel log brand, e.g. {@code pingcode} or {@code worktile}
-     * @param failOnError  when true, rethrow as {@link AbortException} after logging
-     */
     public static void send(
             Run<?, ?> run,
             FilePath workspace,
@@ -30,7 +27,7 @@ public final class BuildRecordSender {
             String resultURL,
             String specifiedWorkItems,
             boolean failOnError,
-            String productLabel)
+            ProductBrand brand)
             throws AbortException {
         WTLogger logger = new WTLogger(listener);
         WTBuildEntity entity = WTBuildEntity.from(
@@ -43,6 +40,7 @@ public final class BuildRecordSender {
                 resultURL,
                 specifiedWorkItems);
         WTRestService service = new WTRestService();
+        String productLabel = brand.label();
         logger.info("Will send data to " + productLabel + ": " + entity.toString());
         try {
             boolean updated = service.syncBuild(run, entity);
