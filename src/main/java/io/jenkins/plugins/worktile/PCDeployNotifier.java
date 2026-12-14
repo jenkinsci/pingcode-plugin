@@ -11,11 +11,7 @@ import hudson.tasks.BuildStepDescriptor;
 import hudson.tasks.Notifier;
 import hudson.tasks.Publisher;
 import hudson.util.FormValidation;
-import io.jenkins.plugins.worktile.model.WTDeployEntity;
-import io.jenkins.plugins.worktile.model.WTEnvironmentEntity;
-import io.jenkins.plugins.worktile.model.WTEnvironmentSchema;
-import io.jenkins.plugins.worktile.model.WTRestException;
-import io.jenkins.plugins.worktile.service.WTRestService;
+import io.jenkins.plugins.worktile.service.DeployRecordSender;
 import jenkins.tasks.SimpleBuildStep;
 import net.sf.json.JSONObject;
 import org.jetbrains.annotations.NotNull;
@@ -23,8 +19,6 @@ import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.DataBoundSetter;
 import org.kohsuke.stapler.QueryParameter;
 import org.kohsuke.stapler.StaplerRequest;
-
-import java.io.IOException;
 
 public class PCDeployNotifier extends Notifier implements SimpleBuildStep {
     private String environmentName;
@@ -58,38 +52,18 @@ public class PCDeployNotifier extends Notifier implements SimpleBuildStep {
     @Override
     public void perform(@NotNull Run<?, ?> run, @NotNull FilePath workspace, @NotNull Launcher launcher,
             @NotNull TaskListener listener) {
-        WTLogger wtLogger = new WTLogger(listener);
-
-        WTRestService service = new WTRestService();
-        String envId = null;
-        try {
-            envId = handleEnvName(this.environmentName, service);
-        } catch (Exception exception) {
-            wtLogger.error(exception.getMessage());
-            if (exception instanceof WTRestException) {
-                if (!((WTRestException) exception).getCode().equals("100105")) {
-                    wtLogger.error(exception.getMessage());
-                }
-            }
-        }
-
-        WTDeployEntity entity = WTDeployEntity.from(run, workspace, listener, getReleaseName(), getReleaseUrl(), getSpecifiedWorkItems(), envId,
-                tagged);
-        wtLogger.info("Will send data to pingcode: " + entity.toString());
-        try {
-            service.createDeploy(entity);
-            wtLogger.info("Create pingcode deploy record successfully.");
-        } catch (Exception error) {
-            wtLogger.error(error.getMessage());
-        }
-    }
-
-    public String handleEnvName(String name, WTRestService service) throws IOException, WTRestException {
-        WTEnvironmentSchema schema = service.getEnvironmentByName(name);
-        if (schema == null) {
-            schema = service.createEnvironment(new WTEnvironmentEntity(name));
-        }
-        return schema.id;
+        DeployRecordSender.send(
+                run,
+                workspace,
+                listener,
+                null,
+                getReleaseName(),
+                getReleaseUrl(),
+                getSpecifiedWorkItems(),
+                getEnvironmentName(),
+                tagged,
+                false,
+                "pingcode");
     }
 
     public String getReleaseName() {

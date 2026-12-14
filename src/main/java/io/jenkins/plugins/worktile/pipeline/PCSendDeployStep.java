@@ -1,24 +1,20 @@
 package io.jenkins.plugins.worktile.pipeline;
 
 import com.google.common.collect.ImmutableSet;
-import hudson.AbortException;
 import hudson.EnvVars;
 import hudson.Extension;
 import hudson.FilePath;
 import hudson.model.Run;
 import hudson.model.TaskListener;
-import io.jenkins.plugins.worktile.WTLogger;
-import io.jenkins.plugins.worktile.model.WTDeployEntity;
-import io.jenkins.plugins.worktile.model.WTEnvironmentEntity;
-import io.jenkins.plugins.worktile.model.WTEnvironmentSchema;
-import io.jenkins.plugins.worktile.model.WTRestException;
-import io.jenkins.plugins.worktile.service.WTRestService;
-import org.jenkinsci.plugins.workflow.job.WorkflowRun;
-import org.jenkinsci.plugins.workflow.steps.*;
+import io.jenkins.plugins.worktile.service.DeployRecordSender;
+import org.jenkinsci.plugins.workflow.steps.Step;
+import org.jenkinsci.plugins.workflow.steps.StepContext;
+import org.jenkinsci.plugins.workflow.steps.StepDescriptor;
+import org.jenkinsci.plugins.workflow.steps.StepExecution;
+import org.jenkinsci.plugins.workflow.steps.SynchronousNonBlockingStepExecution;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.DataBoundSetter;
 
-import java.io.IOException;
 import java.io.Serializable;
 import java.util.Set;
 
@@ -67,49 +63,22 @@ public class PCSendDeployStep extends Step implements Serializable {
 
         @Override
         public Boolean run() throws Exception {
-            WorkflowRun run = getContext().get(WorkflowRun.class);
+            Run<?, ?> run = getContext().get(Run.class);
             FilePath workspace = getContext().get(FilePath.class);
             TaskListener listener = getContext().get(TaskListener.class);
-
-            WTLogger wtLogger = new WTLogger(listener);
-            WTRestService service = new WTRestService();
-            
-            String envId = null;
-            try {
-                envId = handleEnvName(this.step.environmentName, service);
-            } catch (Exception exception) {
-                wtLogger.error(exception.getMessage());
-                if (exception instanceof WTRestException) {
-                    if (!((WTRestException) exception).getCode().equals("100105") && this.step.failOnError) {
-                        throw new AbortException(exception.getMessage());
-                    }
-                } else if (this.step.failOnError) {
-                    throw new AbortException(exception.getMessage());
-                }
-            }
-
-            WTDeployEntity entity = WTDeployEntity.from(run, workspace, listener, this.step.status,
-                    this.step.releaseName, this.step.releaseURL, this.step.specifiedWorkItems, envId, this.step.isTagged);
-
-            wtLogger.info("Will send data to pingcode: " + entity.toString());
-            try {
-                service.createDeploy(entity);
-                wtLogger.info("Create pingcode deploy record successfully.");
-            } catch (Exception exception) {
-                wtLogger.error(exception.getMessage());
-                if (this.step.failOnError) {
-                    throw new AbortException(exception.getMessage());
-                }
-            }
+            DeployRecordSender.send(
+                    run,
+                    workspace,
+                    listener,
+                    step.status,
+                    step.releaseName,
+                    step.releaseURL,
+                    step.specifiedWorkItems,
+                    step.environmentName,
+                    step.isTagged,
+                    step.failOnError,
+                    "pingcode");
             return true;
-        }
-
-        public String handleEnvName(String name, WTRestService service) throws IOException, WTRestException {
-            WTEnvironmentSchema schema = service.getEnvironmentByName(name);
-            if (schema == null) {
-                schema = service.createEnvironment(new WTEnvironmentEntity(name));
-            }
-            return schema.id;
         }
     }
 

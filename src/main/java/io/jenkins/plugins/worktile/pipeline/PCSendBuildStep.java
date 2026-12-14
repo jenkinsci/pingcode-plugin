@@ -5,7 +5,6 @@ import java.util.Set;
 
 import com.google.common.collect.ImmutableSet;
 
-import org.jenkinsci.plugins.workflow.job.WorkflowRun;
 import org.jenkinsci.plugins.workflow.steps.Step;
 import org.jenkinsci.plugins.workflow.steps.StepContext;
 import org.jenkinsci.plugins.workflow.steps.StepDescriptor;
@@ -15,16 +14,13 @@ import org.jetbrains.annotations.NotNull;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.DataBoundSetter;
 
-import hudson.AbortException;
 import hudson.EnvVars;
 import hudson.Extension;
 import hudson.FilePath;
 import hudson.Launcher;
 import hudson.model.Run;
 import hudson.model.TaskListener;
-import io.jenkins.plugins.worktile.WTLogger;
-import io.jenkins.plugins.worktile.model.WTBuildEntity;
-import io.jenkins.plugins.worktile.service.WTRestService;
+import io.jenkins.plugins.worktile.service.BuildRecordSender;
 
 public class PCSendBuildStep extends Step implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -54,46 +50,35 @@ public class PCSendBuildStep extends Step implements Serializable {
 
     @Override
     public StepExecution start(StepContext context) throws Exception {
-        return new WTSendBuildStepExecution(context, this);
+        return new PCSendBuildStepExecution(context, this);
     }
 
-    public static class WTSendBuildStepExecution extends SynchronousNonBlockingStepExecution<Boolean> {
+    public static class PCSendBuildStepExecution extends SynchronousNonBlockingStepExecution<Boolean> {
         private static final long serialVersionUID = 1L;
 
         private final PCSendBuildStep step;
 
-        public WTSendBuildStepExecution(StepContext context, PCSendBuildStep step) {
+        public PCSendBuildStepExecution(StepContext context, PCSendBuildStep step) {
             super(context);
             this.step = step;
         }
 
         @Override
         public Boolean run() throws Exception {
-            WorkflowRun run = getContext().get(WorkflowRun.class);
+            Run<?, ?> run = getContext().get(Run.class);
             TaskListener listener = getContext().get(TaskListener.class);
             FilePath workspace = getContext().get(FilePath.class);
-
-            WTLogger logger = new WTLogger(listener);
-            WTBuildEntity entity = WTBuildEntity.from(run, //
-                    workspace, //
-                    listener, //
-                    step.status, //
-                    step.overviewPattern, //
-                    step.defaultSummary, //
-                    step.resultURL, //
-                    step.specifiedWorkItems);
-            WTRestService service = new WTRestService();
-            logger.info("Will send data to pingcode: " + entity.toString());
-            try {
-                boolean updated = service.syncBuild(run, entity);
-                logger.info(updated ? "Update pingcode build record successfully."
-                        : "Create pingcode build record successfully.");
-            } catch (Exception exception) {
-                logger.error(exception.getMessage());
-                if (this.step.failOnError) {
-                    throw new AbortException(exception.getMessage());
-                }
-            }
+            BuildRecordSender.send(
+                    run,
+                    workspace,
+                    listener,
+                    step.status,
+                    step.overviewPattern,
+                    step.defaultSummary,
+                    step.resultURL,
+                    step.specifiedWorkItems,
+                    step.failOnError,
+                    "pingcode");
             return true;
         }
     }
