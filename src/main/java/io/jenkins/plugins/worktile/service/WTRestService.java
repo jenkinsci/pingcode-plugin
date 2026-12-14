@@ -1,6 +1,8 @@
 package io.jenkins.plugins.worktile.service;
 
+import hudson.model.Run;
 import io.jenkins.plugins.worktile.MemoryTokenStore;
+import io.jenkins.plugins.worktile.WTBuildRecordAction;
 import io.jenkins.plugins.worktile.WTGlobalConfiguration;
 import io.jenkins.plugins.worktile.WTHelper;
 import io.jenkins.plugins.worktile.model.*;
@@ -35,6 +37,28 @@ public class WTRestService {
 
     public void doConnectTest() throws IOException, WTRestException {
         tokenService.getTokenFromApi();
+    }
+
+    /**
+     * Create or update the PingCode build record for this Jenkins run.
+     * Remembers the remote id on the run so repeated syncs do not create duplicates.
+     *
+     * @return true if an existing record was updated; false if a new record was created
+     */
+    public boolean syncBuild(Run<?, ?> run, WTBuildEntity entity) throws IOException, WTRestException {
+        WTRestApiService api = this.getWTRestService();
+        WTBuildRecordAction action = run.getAction(WTBuildRecordAction.class);
+        if (action != null && WTHelper.isNotBlank(action.getBuildId())) {
+            api.updateBuild(action.getBuildId(), entity);
+            return true;
+        }
+
+        WTBuildSchema created = api.createBuild(entity);
+        if (created != null && WTHelper.isNotBlank(created.id)) {
+            run.addOrReplaceAction(new WTBuildRecordAction(created.id));
+            run.save();
+        }
+        return false;
     }
 
     public void createBuild(WTBuildEntity entity) throws IOException, WTRestException {

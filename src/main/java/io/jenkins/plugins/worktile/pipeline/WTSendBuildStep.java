@@ -84,8 +84,9 @@ public class WTSendBuildStep extends Step implements Serializable {
             WTRestService service = new WTRestService();
             logger.info("Will send data to worktile: " + entity.toString());
             try {
-                service.createBuild(entity);
-                logger.info("Create worktile build record successfully.");
+                boolean updated = service.syncBuild(run, entity);
+                logger.info(updated ? "Update worktile build record successfully."
+                        : "Create worktile build record successfully.");
             } catch (Exception exception) {
                 logger.error(exception.getMessage());
                 if (this.step.failOnError) {
