@@ -31,9 +31,18 @@ public class WTRestApiService implements BuildClient, DeployClient, EnvironmentC
   }
 
   @Override
-  public Object createBuild(WTBuildEntity entity) throws IOException, WTRestException {
+  public WTBuildSchema createBuild(WTBuildEntity entity) throws IOException, WTRestException {
     String path = this.baseURL + "/devops/builds";
-    return this.apiConnection.executePost(path, entity);
+    String json = this.apiConnection.executePost(path, entity);
+    return gson.fromJson(json, WTBuildSchema.class);
+  }
+
+  @Override
+  public WTBuildSchema updateBuild(String buildId, WTBuildEntity entity)
+      throws IOException, WTRestException {
+    String path = this.baseURL + "/devops/builds/" + buildId;
+    String json = this.apiConnection.executePut(path, entity);
+    return gson.fromJson(json, WTBuildSchema.class);
   }
 
   @Override

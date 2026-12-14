@@ -62,6 +62,14 @@ public class ApiConnection {
     return execute(requestBuilder);
   }
 
+  public String executePut(String url, Object body) throws IOException, WTRestException {
+    MediaType JSONMedia = MediaType.get("application/json; charset=utf-8");
+    String json = gson.toJson(body);
+    RequestBody reqBody = RequestBody.create(json, JSONMedia);
+    Builder requestBuilder = new Request.Builder().url(url).put(reqBody);
+    return execute(requestBuilder);
+  }
+
   public <TBody> String executeDelete(String url, Class<TBody> body)
       throws IOException, WTRestException {
     MediaType JSONMedia = MediaType.get("application/json; charset=utf-8");

@@ -85,8 +85,9 @@ public class PCSendBuildStep extends Step implements Serializable {
             WTRestService service = new WTRestService();
             logger.info("Will send data to pingcode: " + entity.toString());
             try {
-                service.createBuild(entity);
-                logger.info("Create pingcode build record successfully.");
+                boolean updated = service.syncBuild(run, entity);
+                logger.info(updated ? "Update pingcode build record successfully."
+                        : "Create pingcode build record successfully.");
             } catch (Exception exception) {
                 logger.error(exception.getMessage());
                 if (this.step.failOnError) {
