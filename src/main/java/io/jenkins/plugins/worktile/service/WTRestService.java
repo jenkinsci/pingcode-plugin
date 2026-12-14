@@ -3,6 +3,7 @@ package io.jenkins.plugins.worktile.service;
 import hudson.model.Run;
 import io.jenkins.plugins.worktile.MemoryTokenStore;
 import io.jenkins.plugins.worktile.WTBuildRecordAction;
+import io.jenkins.plugins.worktile.WTDeployRecordAction;
 import io.jenkins.plugins.worktile.WTGlobalConfiguration;
 import io.jenkins.plugins.worktile.WTHelper;
 import io.jenkins.plugins.worktile.model.*;
@@ -78,6 +79,36 @@ public class WTRestService {
             }
         }
         return new WTRestApiService(baseURL, Objects.requireNonNull(token).accessToken);
+    }
+
+    /**
+     * Create or update the PingCode deploy record for this Jenkins run and environment.
+     * Remembers the remote id on the run (per env id) so repeated syncs do not create duplicates.
+     *
+     * @return true if an existing record was updated; false if a new record was created
+     */
+    public boolean syncDeploy(Run<?, ?> run, WTDeployEntity entity) throws IOException, WTRestException {
+        WTRestApiService api = this.getWTRestService();
+        String envId = entity.envId;
+        WTDeployRecordAction action = run.getAction(WTDeployRecordAction.class);
+        if (action != null && WTHelper.isNotBlank(envId)) {
+            String existingId = action.getDeployId(envId);
+            if (WTHelper.isNotBlank(existingId)) {
+                api.updateDeploy(existingId, entity);
+                return true;
+            }
+        }
+
+        WTDeploySchema created = api.createDeploy(entity);
+        if (created != null && WTHelper.isNotBlank(created.id) && WTHelper.isNotBlank(envId)) {
+            if (action == null) {
+                action = new WTDeployRecordAction();
+                run.addOrReplaceAction(action);
+            }
+            action.putDeployId(envId, created.id);
+            run.save();
+        }
+        return false;
     }
 
     public void createDeploy(WTDeployEntity entity) throws IOException, WTRestException {

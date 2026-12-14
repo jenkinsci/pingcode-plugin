@@ -61,8 +61,11 @@ public final class DeployRecordSender {
                 tagged);
         logger.info("Will send data to " + productLabel + ": " + entity.toString());
         try {
-            service.createDeploy(entity);
-            logger.info("Create " + productLabel + " deploy record successfully.");
+            boolean updated = service.syncDeploy(run, entity);
+            logger.info(
+                    updated
+                            ? "Update " + productLabel + " deploy record successfully."
+                            : "Create " + productLabel + " deploy record successfully.");
         } catch (Exception exception) {
             logger.error(exception.getMessage());
             if (failOnError) {
