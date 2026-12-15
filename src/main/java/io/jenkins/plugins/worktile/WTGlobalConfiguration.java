@@ -10,7 +10,7 @@ import hudson.util.FormValidation;
 import hudson.util.ListBoxModel;
 import io.jenkins.plugins.worktile.model.WTRestException;
 import io.jenkins.plugins.worktile.resolver.SecretResolver;
-import io.jenkins.plugins.worktile.service.WTRestService;
+import io.jenkins.plugins.worktile.service.PCService;
 import jenkins.model.GlobalConfiguration;
 import jenkins.model.Jenkins;
 import net.sf.json.JSONObject;
@@ -136,7 +136,7 @@ public class WTGlobalConfiguration extends GlobalConfiguration {
         if (!secret.isPresent()) {
             return FormValidation.error(Messages.WTGlobalConfig_CredentialsIdNotSelectOrError());
         }
-        WTRestService service = new WTRestService(WTHelper.apiV2(endpoint), clientId, secret.get());
+        PCService service = new PCService(WTHelper.apiV2(endpoint), clientId, secret.get());
 
         try {
             service.doConnectTest();

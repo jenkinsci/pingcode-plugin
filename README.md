@@ -8,7 +8,9 @@
 
 ### Using PingCode `ID`
 
-Using `#ID`in your commit messages, branch names and pull request titles, then the Jenkins plugin will automatically connect related builds and deployments when the job is running. As a result, team members will find the builds/deployments with related work items. `ID` is a unique identifier of a work item which can be found in PingCode at the top-left corner in its popup window.
+Using `#ID` in your commit messages, branch names and pull request titles, then the Jenkins plugin will automatically connect related builds and deployments when the job is running. As a result, team members will find the builds/deployments with related work items. `ID` is a unique identifier of a work item which can be found in PingCode at the top-left corner in its popup window.
+
+Identifier rule: `#prefix-number`, where **prefix** is 1–15 letters or digits (`[A-Za-z0-9]{1,15}`) and **number** is one or more digits. Matches are normalized to uppercase (for example `#flw-24947` → `FLW-24947`). Underscores are not accepted.
 
 | Category                              | Syntax                                                  | Example                                    |
 | ------------------------------------- | ------------------------------------------------------- | ------------------------------------------ |
@@ -92,7 +94,7 @@ existing PingCode record instead of creating duplicates (deploy ids are remember
       - `Result url` - Optional. A url of result for display in pingcode. if empty, the jenkins console result url will be used.
          ![result url](https://ftp.bmp.ovh/imgs/2020/08/ab6d2a256c19640f.png)
 
-      - `Specified identifiers` - Optional. list of work item identifiers. for example `PLM-100,PLM-101`. If it is empty then the command will get the work item identifiers in the SCM.
+      - `Specified identifiers` - Optional. Comma-separated identifiers using the same token rule as `#ID` (`prefix-number`, optional `#`, uppercased). Example: `PLM-100,PLM-101`. If empty, identifiers are taken from SCM.
                ![specified identifiers](https://s1.ax1x.com/2022/05/17/O4XHij.png)
 
   Finally, save these configurations. When the build is triggered, it will post the build information to PingCode. If there is a PingCode `#ID` in branch name, commit message or pull request title, you will get views in PingCode agile project about what happening on build.
@@ -105,7 +107,7 @@ existing PingCode record instead of creating duplicates (deploy ids are remember
        - `Release name` - Required. The name of the release. You can use environment variables for dynamic variable substitution in the name. For example: `release-${BUILD_ID}`, which means that the release name is dynamically generated using the `BUILD_ID`. All environment variables injected by the plugin can be used. If the environment variable does not exist, the source character will be retained.
        - `Environment name` - Required. The name of environment that the code will be deployed to. If the environment does not exist, the plugin will automatically create.
        - `Release URL` - Optional. A URL that can view the detail deployment results. If it is empty, no related links are displayed in PingCode.
-       - `Specified identifiers` - Optional. list of work item identifiers. for example `PLM-100,PLM-101`. If it is empty then the command will get the work item identifiers in the SCM.
+       - `Specified identifiers` - Optional. Comma-separated identifiers using the same token rule as `#ID` (`prefix-number`, optional `#`, uppercased). Example: `PLM-100,PLM-101`. If empty, identifiers are taken from SCM.
 
        ![YbTMt0.png](https://s1.ax1x.com/2022/05/17/O4jKFH.png)
 

@@ -64,10 +64,12 @@ public class WTHelperTest {
 
     @Test
     public void parseWorkItemIdentifier() {
-        Pattern pattern = Pattern.compile("#[^(\\s|/)]*[A-Za-z0-9_-]{0,10}-[0-9]+");
+        Pattern pattern = io.jenkins.plugins.worktile.resolver.WorkItemResolver.pattern;
         Set<String> collection = new HashSet<>();
         collection.add("fix(test): #FLW1-1");
         collection.add("fix(test): #FLW-2");
+        collection.add("feat: #flw-24947 lowercase");
+        collection.add("ignore #ABCDEFGHIJKLMNOP-1");
 
         Set<String> sets = new HashSet<>();
         collection.forEach(item -> {
@@ -76,7 +78,21 @@ public class WTHelperTest {
                 sets.add(matcher.group().toUpperCase());
             }
         });
-        assertEquals(sets.toArray()[0], "#FLW1-1");
-        assertEquals(sets.toArray()[1], "#FLW-2");
+        assertTrue(sets.contains("#FLW1-1"));
+        assertTrue(sets.contains("#FLW-2"));
+        assertTrue(sets.contains("#FLW-24947"));
+        assertFalse(sets.contains("#ABCDEFGHIJKLMNOP-1"));
+    }
+
+    @Test
+    public void parseSpecifiedWorkItemsNormalizesAndFilters() {
+        String[] ids = WTHelper.parseSpecifiedWorkItems(" plm-100 , #FLW-24947, bad_id, , #ABC , #ok-1 ");
+        List<String> list = Arrays.asList(ids);
+        assertEquals(3, list.size());
+        assertTrue(list.contains("PLM-100"));
+        assertTrue(list.contains("FLW-24947"));
+        assertTrue(list.contains("OK-1"));
+        assertFalse(list.contains("BAD_ID"));
+        assertFalse(list.contains("ABC"));
     }
 }

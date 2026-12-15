@@ -6,7 +6,7 @@ import hudson.model.Run;
 import hudson.model.TaskListener;
 import io.jenkins.plugins.worktile.WTLogger;
 import io.jenkins.plugins.worktile.model.WTBuildEntity;
-import io.jenkins.plugins.worktile.service.WTRestService;
+import io.jenkins.plugins.worktile.service.PCService;
 
 /**
  * Orchestrates build payload creation and idempotent sync to PingCode.
@@ -39,7 +39,7 @@ public final class BuildSync {
                 defaultSummary,
                 resultURL,
                 specifiedWorkItems);
-        WTRestService service = new WTRestService();
+        PCService service = new PCService();
         String productLabel = brand.label();
         logger.info("Will send data to " + productLabel + ": " + entity.toString());
         try {

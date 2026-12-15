@@ -104,4 +104,25 @@ public class WTHelper {
         }
         return new ArrayList<>(set);
     }
+
+    public static String[] parseSpecifiedWorkItems(String raw) {
+        if (raw == null || raw.trim().isEmpty()) {
+            return new String[0];
+        }
+        HashSet<String> set = new HashSet<>();
+        for (String part : raw.split(",")) {
+            String id = part.trim();
+            if (id.isEmpty()) {
+                continue;
+            }
+            if (id.startsWith("#")) {
+                id = id.substring(1).trim();
+            }
+            id = id.toUpperCase();
+            if (Pattern.matches("^[A-Z0-9]{1,15}-[0-9]+$", id)) {
+                set.add(id);
+            }
+        }
+        return set.toArray(new String[0]);
+    }
 }
