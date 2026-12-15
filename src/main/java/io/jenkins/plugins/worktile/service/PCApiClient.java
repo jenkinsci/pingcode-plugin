@@ -13,7 +13,7 @@ import okhttp3.OkHttpClient;
 
 import java.io.IOException;
 
-public class WTRestApiService implements BuildClient, DeployClient, EnvironmentClient {
+public class PCApiClient implements BuildClient, DeployClient, EnvironmentClient {
 
   private final Gson gson =
       new GsonBuilder()
@@ -23,7 +23,7 @@ public class WTRestApiService implements BuildClient, DeployClient, EnvironmentC
   private final String baseURL;
   private final ApiConnection apiConnection;
 
-  public WTRestApiService(String endpoint, String token) {
+  public PCApiClient(String endpoint, String token) {
     this.baseURL = endpoint;
     OkHttpClient.Builder builder = new OkHttpClient.Builder();
     OkHttpClient client = builder.build();

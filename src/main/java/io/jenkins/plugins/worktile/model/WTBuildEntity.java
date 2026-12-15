@@ -20,7 +20,6 @@ public class WTBuildEntity {
     public String resultOverview;
     public String resultUrl;
     public String status;
-    // Open API v2 expects workitem_identifiers (not work_item_identifiers).
     @SerializedName("workitem_identifiers")
     public String[] workItemIdentifiers;
     public long startAt;
@@ -68,7 +67,7 @@ public class WTBuildEntity {
         }
 
         if (specifiedWorkItems != null && specifiedWorkItems.length() > 0) {
-            entity.workItemIdentifiers = vars.expand(specifiedWorkItems).split(",");
+            entity.workItemIdentifiers = WTHelper.parseSpecifiedWorkItems(vars.expand(specifiedWorkItems));
         }
         else {
             entity.workItemIdentifiers = new WorkItemResolver(run, workspace, listener) //

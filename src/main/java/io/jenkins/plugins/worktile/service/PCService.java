@@ -13,15 +13,15 @@ import java.io.IOException;
 import java.util.Objects;
 import java.util.logging.Logger;
 
-public class WTRestService {
-    private final Logger log = Logger.getLogger(WTRestApiService.class.getName());
+public class PCService {
+    private final Logger log = Logger.getLogger(PCService.class.getName());
 
-    private final WTTokenService tokenService;
+    private final PCTokenService tokenService;
     private final String clientId;
     private final String clientSecret;
     private final String baseURL;
 
-    public WTRestService() {
+    public PCService() {
         this(//
                 WTHelper.apiV2(WTGlobalConfiguration.get().getEndpoint()), //
                 WTGlobalConfiguration.get().getClientId(), //
@@ -29,25 +29,19 @@ public class WTRestService {
         );
     }
 
-    public WTRestService(String baseURL, String clientId, String clientSecret) {
+    public PCService(String baseURL, String clientId, String clientSecret) {
         this.clientId = clientId;
         this.clientSecret = clientSecret;
         this.baseURL = baseURL;
-        this.tokenService = new WTTokenService(baseURL, clientId, clientSecret);
+        this.tokenService = new PCTokenService(baseURL, clientId, clientSecret);
     }
 
     public void doConnectTest() throws IOException, WTRestException {
         tokenService.getTokenFromApi();
     }
 
-    /**
-     * Create or update the PingCode build record for this Jenkins run.
-     * Remembers the remote id on the run so repeated syncs do not create duplicates.
-     *
-     * @return true if an existing record was updated; false if a new record was created
-     */
     public boolean syncBuild(Run<?, ?> run, WTBuildEntity entity) throws IOException, WTRestException {
-        WTRestApiService api = this.getWTRestService();
+        PCApiClient api = this.getApiClient();
         WTBuildRecordAction action = run.getAction(WTBuildRecordAction.class);
         if (action != null && WTHelper.isNotBlank(action.getBuildId())) {
             api.updateBuild(action.getBuildId(), entity);
@@ -63,10 +57,10 @@ public class WTRestService {
     }
 
     public void createBuild(WTBuildEntity entity) throws IOException, WTRestException {
-        this.getWTRestService().createBuild(entity);
+        this.getApiClient().createBuild(entity);
     }
 
-    private WTRestApiService getWTRestService() {
+    private PCApiClient getApiClient() {
         WTTokenEntity token = MemoryTokenStore.get(clientId, clientSecret);
         if (token == null || token.isExpired()) {
             try {
@@ -78,17 +72,11 @@ public class WTRestService {
                 log.warning("[ERROR]: get token from api error " + e.getMessage());
             }
         }
-        return new WTRestApiService(baseURL, Objects.requireNonNull(token).accessToken);
+        return new PCApiClient(baseURL, Objects.requireNonNull(token).accessToken);
     }
 
-    /**
-     * Create or update the PingCode deploy record for this Jenkins run and environment.
-     * Remembers the remote id on the run (per env id) so repeated syncs do not create duplicates.
-     *
-     * @return true if an existing record was updated; false if a new record was created
-     */
     public boolean syncDeploy(Run<?, ?> run, WTDeployEntity entity) throws IOException, WTRestException {
-        WTRestApiService api = this.getWTRestService();
+        PCApiClient api = this.getApiClient();
         String envId = entity.envId;
         WTDeployRecordAction action = run.getAction(WTDeployRecordAction.class);
         if (action != null && WTHelper.isNotBlank(envId)) {
@@ -112,7 +100,7 @@ public class WTRestService {
     }
 
     public void createDeploy(WTDeployEntity entity) throws IOException, WTRestException {
-        this.getWTRestService().createDeploy(entity);
+        this.getApiClient().createDeploy(entity);
     }
 
     /**
@@ -129,18 +117,18 @@ public class WTRestService {
     }
 
     public WTPaginationResponse<WTEnvironmentSchema> listEnvironments() throws IOException, WTRestException {
-        return this.getWTRestService().listEnvironments();
+        return this.getApiClient().listEnvironments();
     }
 
     public WTEnvironmentSchema getEnvironmentByName(String name) throws IOException, WTRestException {
-        return this.getWTRestService().getEnvironmentByName(name);
+        return this.getApiClient().getEnvironmentByName(name);
     }
 
     public WTEnvironmentSchema deleteEnvironment(String id) throws IOException, WTRestException {
-        return this.getWTRestService().deleteEnvironment(id);
+        return this.getApiClient().deleteEnvironment(id);
     }
 
     public WTEnvironmentSchema createEnvironment(WTEnvironmentEntity entity) throws IOException, WTRestException {
-        return this.getWTRestService().createEnvironment(entity);
+        return this.getApiClient().createEnvironment(entity);
     }
 }

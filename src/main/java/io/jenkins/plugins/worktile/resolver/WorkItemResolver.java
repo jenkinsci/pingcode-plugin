@@ -31,7 +31,12 @@ import java.util.regex.Pattern;
 
 public class WorkItemResolver {
     public static final Logger logger = Logger.getLogger(WorkItemResolver.class.getName());
-    public static final Pattern pattern = Pattern.compile("#[^(\\s|/)]*[A-Za-z0-9_-]{0,15}-[0-9]+");
+    /**
+     * Matches {@code #prefix-number}: prefix is 1–15 letters/digits, then {@code -} and digits.
+     * Matching is case-insensitive; results are normalized to uppercase without the {@code #}.
+     */
+    public static final Pattern pattern =
+            Pattern.compile("#([A-Za-z0-9]{1,15}-[0-9]+)(?![A-Za-z0-9-_])");
     public static final String VCSFolder = ".git";
 
     private final Set<String> collection = new HashSet<>();

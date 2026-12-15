@@ -7,7 +7,7 @@ import hudson.model.TaskListener;
 import io.jenkins.plugins.worktile.WTLogger;
 import io.jenkins.plugins.worktile.model.WTDeployEntity;
 import io.jenkins.plugins.worktile.model.WTRestException;
-import io.jenkins.plugins.worktile.service.WTRestService;
+import io.jenkins.plugins.worktile.service.PCService;
 
 /**
  * Orchestrates deploy payload creation and idempotent sync to PingCode.
@@ -34,7 +34,7 @@ public final class DeploySync {
             ProductBrand brand)
             throws AbortException {
         WTLogger logger = new WTLogger(listener);
-        WTRestService service = new WTRestService();
+        PCService service = new PCService();
 
         String envId = null;
         try {
