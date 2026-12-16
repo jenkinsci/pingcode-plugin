@@ -72,6 +72,22 @@ prefer the PingCode-named steps for new jobs.
 Build and deploy sync are **idempotent for the same Jenkins run**: repeating the step updates the
 existing PingCode record instead of creating duplicates (deploy ids are remembered per environment).
 
+### Job event webhooks (PingCode Flow)
+
+Each PingCode Flow **Jenkins Job status** trigger element exposes its own webhook URL.
+To push job lifecycle events from Jenkins:
+
+1. Open the Job → **Configure**.
+2. Find **PingCode: Job event webhooks**.
+3. **Add webhook endpoint** and paste the Flow webhook URL (use **Add** again for another Flow rule).
+4. Optionally set timeout (default `30000` ms).
+5. Save.
+
+The plugin posts Notification-compatible JSON on `STARTED`, `COMPLETED`, and `FINALIZED`
+(`build.phase` / `build.status` as strings). Flow can filter by stage/status on its side.
+Failed webhook posts are logged and **do not** fail the Jenkins run.
+This is independent of PingCode build/deploy record sync.
+
 ### Freestyle project
 
   1. Go into a specific Freestyle project in Jenkins.
