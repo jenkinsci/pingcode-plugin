@@ -299,7 +299,7 @@ To post a **custom** `build.status` at the end of the build:
        - `Notes` - Optional. Written to `build.notes`.
        - `Fail on error` - Optional. When true, fail the build if posting fails.
 
-  Finally, save these configurations. The action runs after build steps finish (end-of-job business labels, not mid-build states).
+  Finally, save these configurations. The action runs after build steps finish.
   Custom notifies skip the endpoint `Event` filter but still respect `Branch`.
   If both automatic `SUCCESS` and a custom status are posted, isolate them with Flow filters or separate webhook URLs.
 
@@ -323,7 +323,7 @@ pipeline {
                 sh 'echo build'
                 pingcodeJobEvent(
                     status: 'waiting_approval',
-                    phase: 'NONE',
+                    phase: 'COMPLETED',
                     notes: 'need review',
                     failOnError: false
                 )
@@ -341,7 +341,7 @@ node {
     sh 'echo build'
     pingcodeJobEvent(
         status: 'waiting_approval',
-        phase: 'NONE',
+        phase: 'COMPLETED',
         notes: 'need review',
         failOnError: false
     )
