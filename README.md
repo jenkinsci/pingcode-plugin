@@ -249,8 +249,6 @@ Get views in PingCode agile project about what’s happening and insights with y
 - Build
 - Deployment
 
-![Y79yrV.png](https://s1.ax1x.com/2020/05/20/Y79yrV.png)
-
 ### Job event webhooks (PingCode Flow)
 
 Post Notification-compatible JSON to PingCode Flow webhook URLs.
