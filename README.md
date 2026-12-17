@@ -5,7 +5,7 @@
 PingCode Plugin is an open source Jenkins plugin with two complementary capabilities:
 
 1. **Build and deploy records** — sync Jenkins builds and deployments into PingCode, and associate them with work items via `#ID`.
-2. **Job event webhooks** — post Notification-compatible job lifecycle events (and optional custom statuses) to PingCode Flow webhook URLs so Flow can react to Jenkins job stages.
+2. **Job event webhooks** — post job lifecycle events (and optional custom statuses) to PingCode Flow webhook URLs so Flow can react to Jenkins job stages.
 
 Use either or both; they are independent.
 
@@ -251,7 +251,7 @@ Get views in PingCode agile project about what’s happening and insights with y
 
 ### Job event webhooks (PingCode Flow)
 
-Post Notification-compatible JSON to PingCode Flow webhook URLs.
+Post job event JSON (`phase` / `status`, and related build fields) to PingCode Flow webhook URLs.
 This is independent of build/deploy record sync.
 
 Configure webhook endpoints on the Job once (Freestyle or Pipeline). After that, lifecycle events are posted automatically. Optionally post a **custom** `build.status` from Freestyle post-build actions or Pipeline steps.
