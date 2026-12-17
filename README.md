@@ -275,10 +275,6 @@ Configure webhook endpoints on the Job once (Freestyle or Pipeline). After that,
 
 5. Save.
 
-When endpoints are configured, the plugin posts on `QUEUED`, `STARTED`, `COMPLETED`, and `FINALIZED`.
-`build.status` is the Jenkins result (`SUCCESS`, `FAILURE`, …). Failed posts are logged and do **not** fail the run.
-Flow filters by phase/status on its side.
-
 #### Freestyle project
 
 Automatic lifecycle events only need the Job endpoints above.
