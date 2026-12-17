@@ -289,6 +289,9 @@ To post a **custom** `build.status` at the end of the build:
 ##### Post custom job event status
 
    1. Select `PingCode: post custom job event status`.
+
+   ![PingCode: post custom job event status](docs/images/freestyle-post-custom-job-event-config.png)
+
    2. Enter the following information:
 
        - `Status` - Required. Any non-empty string written to `build.status`.
