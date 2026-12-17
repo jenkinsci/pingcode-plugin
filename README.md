@@ -246,6 +246,15 @@ Ref `pingcodeDeployRecord`, you can get the following information:
 - `workItemIdentifiers` - Optional. list of work item identifiers. If it is empty then the command will get the work item identifiers in the SCM.
 - `failOnError` - Optional. When the value is true, if the process of sending deployment data to PingCode fails, the entire deployment will be marked as failed in Jenkins, otherwise Jenkins' deployment results will not be affected by it. The default value is false.
 
+#### View Builds/Deployments in PingCode
+
+Get views in PingCode agile project about what’s happening and insights with your Jenkins for things like:
+
+- Build
+- Deployment
+
+![Y79yrV.png](https://s1.ax1x.com/2020/05/20/Y79yrV.png)
+
 ### Job event webhooks (PingCode Flow)
 
 Post Notification-compatible JSON to PingCode Flow webhook URLs.
@@ -357,14 +366,5 @@ About `pingcodeJobEvent`, you can get the following information:
 
 Custom notifies skip the endpoint `Event` filter but still respect `Branch`.
 If both automatic `SUCCESS` and a custom status are posted, isolate them with Flow filters or separate webhook URLs.
-
-## View Builds/Deployments in PingCode
-
-Get views in PingCode agile project about what’s happening and insights with your Jenkins for things like:
-
-- Build
-- Deployment
-
-![Y79yrV.png](https://s1.ax1x.com/2020/05/20/Y79yrV.png)
 
 If you have any questions, please visit [https://pingcode.com/](https://pingcode.com/) and they will route it to the correct team to help you.
