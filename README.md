@@ -248,14 +248,21 @@ Ref `pingcodeDeployRecord`, you can get the following information:
 
 ### Job event webhooks (PingCode Flow)
 
-Post Notification-compatible JSON to PingCode Flow **Jenkins Job status** webhook URLs.
+Post Notification-compatible JSON to PingCode Flow webhook URLs.
 This is independent of build/deploy record sync and does **not** require the REST API app credentials.
+
+#### Get the webhook URL from Flow
+
+1. In PingCode Flow, open the **变更Jenkins Job状态** (Change Jenkins Job status) element in your rule.
+2. Find **Webhook地址** and click **复制** to copy the URL.
+
+![Flow Change Jenkins Job status — copy Webhook URL](docs/images/flow-change-jenkins-job-status-webhook.jpg)
 
 #### Configure endpoints on the Job
 
-1. Open the Job → **Configure**.
+1. Open the Jenkins Job → **Configure**.
 2. Find **PingCode: Job event webhooks**.
-3. **Add Endpoint** and paste the Flow webhook URL (add again for another Flow rule).
+3. **Add Endpoint** and paste the webhook URL copied from Flow.
 4. Optionally set:
    - **Event** — `All Events`, or `QUEUED` / `STARTED` / `COMPLETED` / `FINALIZED`
    - **Timeout** — milliseconds (default `30000`)
