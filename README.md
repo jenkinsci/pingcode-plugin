@@ -9,17 +9,6 @@ PingCode Plugin is an open source Jenkins plugin with two complementary capabili
 
 Use either or both; they are independent.
 
-## Usage with PingCode
-
-### Using PingCode `ID`
-
-Using `#ID`in your commit messages, branch names and pull request titles, then the Jenkins plugin will automatically connect related builds and deployments when the job is running. As a result, team members will find the builds/deployments with related work items. `ID` is a unique identifier of a work item which can be found in PingCode at the top-left corner in its popup window.
-
-| Category                              | Syntax                                                  | Example                                    |
-| ------------------------------------- | ------------------------------------------------------- | ------------------------------------------ |
-| Branch name                           | Supports bind to multiple `#ID` split "/".      | terry/#PLM-100/#PLM-101                    |
-| Commit message and pull request title | Supports bind to multiple `#ID` split by space. | fix(doc): #PLM-100 #PLM-101 update the doc |
-
 ## Install
 
 ### Jenkins Marketplace
@@ -37,9 +26,27 @@ Using `#ID`in your commit messages, branch names and pull request titles, then t
 4. Select the "Advanced" tab and navigate to the Upload Plugin, upload pingcode.hpi file.
 5. Restart jenkins for the install to take effect.
 
-## Configure
+## Usage
 
-### Create PingCode REST API App
+The plugin supports `Freestyle project` and Pipeline (Declarative or Scripted).
+Usage below is split into the two capabilities from [About](#about-pingcode-plugin).
+
+### Build and deploy records
+
+Sync build/deploy data into PingCode. Work items are linked via `#ID` or `specifiedWorkItems`.
+
+#### Using PingCode `ID`
+
+Using `#ID`in your commit messages, branch names and pull request titles, then the Jenkins plugin will automatically connect related builds and deployments when the job is running. As a result, team members will find the builds/deployments with related work items. `ID` is a unique identifier of a work item which can be found in PingCode at the top-left corner in its popup window.
+
+| Category                              | Syntax                                                  | Example                                    |
+| ------------------------------------- | ------------------------------------------------------- | ------------------------------------------ |
+| Branch name                           | Supports bind to multiple `#ID` split "/".      | terry/#PLM-100/#PLM-101                    |
+| Commit message and pull request title | Supports bind to multiple `#ID` split by space. | fix(doc): #PLM-100 #PLM-101 update the doc |
+
+#### Configure
+
+##### Create PingCode REST API App
 
 1. Login to PingCode.
 2. Go to "Admin console > Apps > Credentials" page.
@@ -50,7 +57,7 @@ Using `#ID`in your commit messages, branch names and pull request titles, then t
    - Permission - The range of data that can be accessed. Give `DevOps data integration: Build` and `DevOps data integration: Delivery` read and write permission.
 5. Copy Client ID and Client Secret.
 
-### Configure Plugin
+##### Configure Plugin
 
 1. On the left navigation bar > `Manage Jenkins` > `Configure System` > `PingCode application`.
 2. Enter the following information:
@@ -65,15 +72,6 @@ Using `#ID`in your commit messages, branch names and pull request titles, then t
 3. Click `Test Connection` to make sure your credentials are valid.
 
 > **Note:** Job event webhooks (Flow) do **not** use these REST API credentials. They only need the Flow webhook URL configured on each Job (see [Job event webhooks](#job-event-webhooks-pingcode-flow)).
-
-## Usage
-
-The plugin supports `Freestyle project` and Pipeline (Declarative or Scripted).
-Usage below is split into the two capabilities from [About](#about-pingcode-plugin).
-
-### Build and deploy records
-
-Sync build/deploy data into PingCode (requires [Configure](#configure)). Work items are linked via `#ID` (see [Usage with PingCode](#usage-with-pingcode)) or `specifiedWorkItems`.
 
 #### Freestyle project
 
