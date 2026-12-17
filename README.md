@@ -61,7 +61,8 @@ Using `#ID`in your commit messages, branch names and pull request titles, then t
 
 ## Usage
 
-The Jenkins plugin supports two styles of Jenkins items: `Freestyle project` and `pipeline`.
+The Jenkins plugin supports two styles of Jenkins items: `Freestyle project` and `pipeline`
+(including Declarative Pipeline).
 
 ### Freestyle project
 
@@ -105,6 +106,36 @@ The Jenkins plugin supports two styles of Jenkins items: `Freestyle project` and
   Finally, save these configurations. When the deployment is triggered, it will post the deployment information to PingCode. If there is a PingCode `#ID` in branch name, commit message or pull request title, you will get views in PingCode agile project about what happening on deployment.
 
 #### Pipeline Project
+
+##### Declarative Pipeline (recommended)
+
+```syntaxhighlighter-pre
+pipeline {
+    agent any
+    stages {
+        stage('Build') {
+            steps {
+                checkout scm
+                sh 'echo build'
+            }
+        }
+    }
+    post {
+        always {
+            pingcodeBuildRecord(
+                specifiedWorkItems: 'PLM-100,PLM-101',
+                failOnError: false
+            )
+            pingcodeDeployRecord(
+                releaseName: "release-${env.BUILD_ID}",
+                environmentName: 'Product',
+                specifiedWorkItems: 'PLM-100,PLM-101',
+                failOnError: false
+            )
+        }
+    }
+}
+```
 
 ##### Send build information
 
