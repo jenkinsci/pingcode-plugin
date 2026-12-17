@@ -68,7 +68,7 @@ Using `#ID`in your commit messages, branch names and pull request titles, then t
 
 ## Usage
 
-The plugin supports `Freestyle project` and `pipeline` (including Declarative Pipeline).
+The plugin supports `Freestyle project` and Pipeline (Declarative or Scripted).
 Usage below is split into the two capabilities from [About](#about-pingcode-plugin).
 
 ### Build and deploy records
@@ -118,9 +118,11 @@ Sync build/deploy data into PingCode (requires [Configure](#configure)). Work it
 
 #### Pipeline project
 
-Declarative Pipeline and Scripted Pipeline (`node { ... }`) are two equivalent ways to write a Jenkinsfile. Prefer Declarative for new jobs.
+##### Send build information
 
-##### Declarative Pipeline (recommended)
+When the pipeline is triggered, it will post the build information to PingCode. If there is a PingCode `#ID` in branch name, commit message or pull request title, you will get views in PingCode agile project about what happening on build.
+
+###### Declarative Pipeline
 
 ```syntaxhighlighter-pre
 pipeline {
@@ -139,6 +141,65 @@ pipeline {
                 specifiedWorkItems: 'PLM-100,PLM-101',
                 failOnError: false
             )
+        }
+    }
+}
+```
+
+###### Scripted Pipeline
+
+```syntaxhighlighter-pre
+node {
+    def summaryMessage = "Summary message"
+
+    try {
+        def scmVars = checkout scm
+        sh "printenv"
+        summaryMessage = "Great, build successfully."
+    }
+    catch(e) {
+        echo e.getMessage()
+        summaryMessage = e.getMessage()
+    }
+    finally{
+        pingcodeBuildRecord(
+            overviewPattern: "^JENKINS",
+            defaultSummary: "${summaryMessage}",
+            resultURL: "https://your-host/result-${env.BUILD_ID}",
+            specifiedWorkItems: "PLM-100,PLM-101",
+            failOnError: false
+        )
+    }
+}
+```
+
+About `pingcodeBuildRecord`, you can get the following information:
+
+- `overviewPattern` - Optional. A regular expression is used to match the result summary in the build result for display in PingCode.
+- `defaultSummary` - Optional. If no information can be matched from the result logs, this value will be sent by default.
+- `resultURL` - Optional. A URL that can view the detail results. If it is empty, no related links are displayed in PingCode.
+- `workItemIdentifiers` - Optional. list of work item identifiers. If it is empty then the command will get the work item identifiers in the SCM.
+- `failOnError` - Optional. When the value is true, if the process of sending build data to PingCode fails, the entire build will be marked as failed in Jenkins, otherwise Jenkins' build results will not be affected by it. The default value is false.
+
+##### Send deployment information
+
+When the pipeline is triggered, it will post the deployment information to PingCode. If there is a PingCode `#ID` in branch name, commit message or pull request title, you will get views in PingCode agile project about what happening on deployment.
+
+###### Declarative Pipeline
+
+```syntaxhighlighter-pre
+pipeline {
+    agent any
+    stages {
+        stage('Deploy') {
+            steps {
+                checkout scm
+                sh 'echo deploy'
+            }
+        }
+    }
+    post {
+        always {
             pingcodeDeployRecord(
                 releaseName: "release-${env.BUILD_ID}",
                 environmentName: 'Product',
@@ -150,72 +211,30 @@ pipeline {
 }
 ```
 
-##### Scripted Pipeline
-
-###### Send build information
-
-  This is an example snippet of a very simple "build" stage set up in a Jenkinsfile. When the pipeline is triggered, it will post the build information to PingCode. If there is a PingCode `#ID` in branch name, commit message or pull request title, you will get views in PingCode agile project about what happening on build.
-
-  ``` syntaxhighlighter-pre
-    node {
-        def summaryMessage = "Summary message"
-
-        try {
-            def scmVars = checkout scm
-            sh "printenv"
-            summaryMessage = "Great, build successfully."
-        }
-        catch(e) {
-            echo e.getMessage()
-            summaryMessage = e.getMessage()
-        }
-        finally{
-            pingcodeBuildRecord(
-                overviewPattern: "^JENKINS",
-                defaultSummary: "${summaryMessage}",
-                resultURL: "https://your-host/result-${env.BUILD_ID}",
-                specifiedWorkItems: "PLM-100,PLM-101",
-                failOnError: false
-            )
-        }
-    }
-  ```
-
-
-  About `pingcodeBuildRecord`, you can get the following information:
-
-- `overviewPattern` - Optional. A regular expression is used to match the result summary in the build result for display in PingCode.
-- `defaultSummary` - Optional. If no information can be matched from the result logs, this value will be sent by default.
-- `resultURL` - Optional. A URL that can view the detail results. If it is empty, no related links are displayed in PingCode.
-- `workItemIdentifiers` - Optional. list of work item identifiers. If it is empty then the command will get the work item identifiers in the SCM.
-- `failOnError` - Optional. When the value is true, if the process of sending build data to PingCode fails, the entire build will be marked as failed in Jenkins, otherwise Jenkins' build results will not be affected by it. The default value is false.
-
-###### Send deployment information
-
-  Below is an example of a very simple "deployment" stage set up in a Jenkinsfile. When the pipeline is triggered, it will post the deployment information to PingCode. If there is a PingCode `#ID` in branch name, commit message or pull request title, you will get views in PingCode agile project about what happening on deployment.
+###### Scripted Pipeline
 
 ```syntaxhighlighter-pre
-    node {
-        try {
-            def scmVars = checkout scm
-            sh "printenv"
-        }
-        catch(e) {
-            echo e.getMessage()
-        }
-        finally{
-            pingcodeDeployRecord(
-               releaseName: "release-${BUILD_ID}",
-               environmentName: "Product",
-               releaseURL: "https://www.pingcode.com/release-${JENKINS_HOME}",
-               specifiedWorkItems: "PLM-100,PLM-101",
-               failOnError: false
-           )
-        }
+node {
+    try {
+        def scmVars = checkout scm
+        sh "printenv"
     }
-  ```
+    catch(e) {
+        echo e.getMessage()
+    }
+    finally{
+        pingcodeDeployRecord(
+           releaseName: "release-${BUILD_ID}",
+           environmentName: "Product",
+           releaseURL: "https://www.pingcode.com/release-${JENKINS_HOME}",
+           specifiedWorkItems: "PLM-100,PLM-101",
+           failOnError: false
+       )
+    }
+}
+```
 
-  Ref `pingcodeDeployRecord`, you can get the following information:
+Ref `pingcodeDeployRecord`, you can get the following information:
 
 - `releaseName`- Required. The name of the release. You can use environment variables for dynamic variable substitution in the name. For example: `release-${BUILD_ID}`, which means that the release name is dynamically generated using the `BUILD_ID`. All environment variables injected by the plugin can be used. If the environment variable does not exist, the source character will be retained.
 - `environmentName` - Required. The name of environment that the code will be deployed to. If the environment does not exist, the plugin will automatically create.
