@@ -253,10 +253,10 @@ This is independent of build/deploy record sync and does **not** require the RES
 
 #### Get the webhook URL from Flow
 
-1. In PingCode Flow, open the **变更Jenkins Job状态** (Change Jenkins Job status) element in your rule.
+1. In PingCode Flow, open the Jenkins Job–related trigger element in your rule (for example **变更Jenkins Job状态**).
 2. Find **Webhook地址** and click **复制** to copy the URL.
 
-![Flow Change Jenkins Job status — copy Webhook URL](docs/images/flow-change-jenkins-job-status-webhook.jpg)
+![Flow element — copy Webhook URL](docs/images/flow-change-jenkins-job-status-webhook.jpg)
 
 #### Configure endpoints on the Job
 
