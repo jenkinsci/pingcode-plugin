@@ -71,8 +71,6 @@ Using `#ID`in your commit messages, branch names and pull request titles, then t
 
 3. Click `Test Connection` to make sure your credentials are valid.
 
-> **Note:** Job event webhooks (Flow) do **not** use these REST API credentials. They only need the Flow webhook URL configured on each Job (see [Job event webhooks](#job-event-webhooks-pingcode-flow)).
-
 #### Freestyle project
 
   1. Go into a specific Freestyle project in Jenkins.
