@@ -271,7 +271,7 @@ Configure webhook endpoints on the Job once (Freestyle or Pipeline). After that,
    - `Retries` - Optional. Extra attempts after failure. Default `0`.
    - `Branch` - Optional. Notify on matching branches only (regex). Default `.*`.
 
-   ![PingCode Job event webhooks endpoints](docs/images/job-event-webhooks-endpoints.jpg)
+   ![PingCode Job event webhooks endpoints](docs/images/job-event-webhooks-endpoints.png)
 
 5. Save.
 
