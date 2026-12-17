@@ -118,6 +118,8 @@ Sync build/deploy data into PingCode (requires [Configure](#configure)). Work it
 
 #### Pipeline project
 
+Declarative Pipeline and Scripted Pipeline (`node { ... }`) are two equivalent ways to write a Jenkinsfile. Prefer Declarative for new jobs.
+
 ##### Declarative Pipeline (recommended)
 
 ```syntaxhighlighter-pre
@@ -148,7 +150,9 @@ pipeline {
 }
 ```
 
-##### Send build information
+##### Scripted Pipeline
+
+###### Send build information
 
   This is an example snippet of a very simple "build" stage set up in a Jenkinsfile. When the pipeline is triggered, it will post the build information to PingCode. If there is a PingCode `#ID` in branch name, commit message or pull request title, you will get views in PingCode agile project about what happening on build.
 
@@ -186,7 +190,7 @@ pipeline {
 - `workItemIdentifiers` - Optional. list of work item identifiers. If it is empty then the command will get the work item identifiers in the SCM.
 - `failOnError` - Optional. When the value is true, if the process of sending build data to PingCode fails, the entire build will be marked as failed in Jenkins, otherwise Jenkins' build results will not be affected by it. The default value is false.
 
-##### Send deployment information
+###### Send deployment information
 
   Below is an example of a very simple "deployment" stage set up in a Jenkinsfile. When the pipeline is triggered, it will post the deployment information to PingCode. If there is a PingCode `#ID` in branch name, commit message or pull request title, you will get views in PingCode agile project about what happening on deployment.
 
