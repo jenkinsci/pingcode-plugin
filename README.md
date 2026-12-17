@@ -286,8 +286,6 @@ Configure webhook endpoints on the Job once (Freestyle or Pipeline). After that,
 
 #### Freestyle project
 
-Automatic lifecycle events only need the Job endpoints above.
-
 To post a **custom** `build.status` at the end of the build:
 
   1. Go into a specific Freestyle project in Jenkins.
@@ -313,8 +311,6 @@ To post a **custom** `build.status` at the end of the build:
   If both automatic `SUCCESS` and a custom status are posted, isolate them with Flow filters or separate webhook URLs.
 
 #### Pipeline project
-
-Automatic lifecycle events only need the Job endpoints above.
 
 ##### Post custom job event status
 
