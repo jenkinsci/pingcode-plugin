@@ -138,6 +138,9 @@ pipeline {
     post {
         always {
             pingcodeBuildRecord(
+                overviewPattern: '^JENKINS',
+                defaultSummary: 'Great, build successfully.',
+                resultURL: "https://your-host/result-${env.BUILD_ID}",
                 specifiedWorkItems: 'PLM-100,PLM-101',
                 failOnError: false
             )
@@ -203,6 +206,7 @@ pipeline {
             pingcodeDeployRecord(
                 releaseName: "release-${env.BUILD_ID}",
                 environmentName: 'Product',
+                releaseURL: "https://www.pingcode.com/release-${env.BUILD_ID}",
                 specifiedWorkItems: 'PLM-100,PLM-101',
                 failOnError: false
             )
