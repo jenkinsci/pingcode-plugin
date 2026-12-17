@@ -1,9 +1,23 @@
 <?jelly escape-by-default='true' ?>
 <j:jelly xmlns:j="jelly:core" xmlns:f="/lib/form">
-  <f:entry title="Webhook URL" field="url">
+  <f:block>
+    <div align="right">
+      <f:repeatableDeleteButton value="${%Delete}"/>
+    </div>
+  </f:block>
+  <f:entry title="Event" field="event" description="Job lifecycle event triggering notification">
+    <f:select/>
+  </f:entry>
+  <f:entry title="URL" field="url" description="Where to send messages">
     <f:textbox/>
   </f:entry>
-  <f:entry title="Timeout (ms)" field="timeoutMs">
+  <f:entry title="Timeout" field="timeoutMs" description="Timeout (in ms)">
     <f:textbox default="30000"/>
+  </f:entry>
+  <f:entry title="Retries" field="retries" description="Retries">
+    <f:textbox default="0"/>
+  </f:entry>
+  <f:entry title="Branch" field="branch" description="Notify on matching branches only.">
+    <f:textbox default=".*"/>
   </f:entry>
 </j:jelly>

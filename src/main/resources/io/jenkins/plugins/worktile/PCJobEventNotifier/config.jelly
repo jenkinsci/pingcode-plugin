@@ -1,0 +1,15 @@
+<?jelly escape-by-default='true' ?>
+<j:jelly xmlns:j="jelly:core" xmlns:f="/lib/form">
+  <f:entry title="Status" field="status" description="Custom build.status string sent to Flow webhooks (required).">
+    <f:textbox/>
+  </f:entry>
+  <f:entry title="Phase" field="phase" description="Standard Notification phase. Default NONE for custom status.">
+    <f:select default="NONE"/>
+  </f:entry>
+  <f:entry title="Notes" field="notes" description="Optional build.notes included in the webhook JSON.">
+    <f:textbox/>
+  </f:entry>
+  <f:entry title="Fail on error" field="failOnError">
+    <f:checkbox/>
+  </f:entry>
+</j:jelly>
