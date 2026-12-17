@@ -284,7 +284,7 @@ To post a **custom** `build.status` at the end of the build:
   1. Go into a specific Freestyle project in Jenkins.
   2. Find "Add post-build action" and click it.
 
-  ![post.png](https://ftp.bmp.ovh/imgs/2020/08/5d033ad82a35cf5b.png)
+  ![Add post-build action — PingCode custom job event](docs/images/freestyle-post-custom-job-event.png)
 
 ##### Post custom job event status
 
