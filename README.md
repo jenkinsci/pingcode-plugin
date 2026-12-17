@@ -252,7 +252,7 @@ Get views in PingCode agile project about what’s happening and insights with y
 ### Job event webhooks (PingCode Flow)
 
 Post Notification-compatible JSON to PingCode Flow webhook URLs.
-This is independent of build/deploy record sync and does **not** require the REST API app credentials.
+This is independent of build/deploy record sync.
 
 Configure webhook endpoints on the Job once (Freestyle or Pipeline). After that, lifecycle events are posted automatically. Optionally post a **custom** `build.status` from Freestyle post-build actions or Pipeline steps.
 
