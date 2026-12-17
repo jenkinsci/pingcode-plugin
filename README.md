@@ -2,7 +2,12 @@
 
 ## About PingCode Plugin
 
- PingCode Plugin is an open source Jenkins plugin that can connect your builds and deployments with your Projects in PingCode. With this simple but powerful tool, you will keep updates about what happened on Jenkins, your builds and deployments, associated with your user stories, tasks and defects in real-time without leaving PingCode.
+PingCode Plugin is an open source Jenkins plugin with two complementary capabilities:
+
+1. **Build and deploy records** — sync Jenkins builds and deployments into PingCode, and associate them with work items via `#ID`.
+2. **Job event webhooks** — post Notification-compatible job lifecycle events (and optional custom statuses) to PingCode Flow webhook URLs so Flow can react to Jenkins job stages.
+
+Use either or both; they are independent.
 
 ## Usage with PingCode
 
@@ -59,12 +64,18 @@ Using `#ID`in your commit messages, branch names and pull request titles, then t
 
 3. Click `Test Connection` to make sure your credentials are valid.
 
+> **Note:** Job event webhooks (Flow) do **not** use these REST API credentials. They only need the Flow webhook URL configured on each Job (see [Job event webhooks](#job-event-webhooks-pingcode-flow)).
+
 ## Usage
 
-The Jenkins plugin supports two styles of Jenkins items: `Freestyle project` and `pipeline`
-(including Declarative Pipeline).
+The plugin supports `Freestyle project` and `pipeline` (including Declarative Pipeline).
+Usage below is split into the two capabilities from [About](#about-pingcode-plugin).
 
-### Freestyle project
+### Build and deploy records
+
+Sync build/deploy data into PingCode (requires [Configure](#configure)). Work items are linked via `#ID` (see [Usage with PingCode](#usage-with-pingcode)) or `specifiedWorkItems`.
+
+#### Freestyle project
 
   1. Go into a specific Freestyle project in Jenkins.
   2. Find "Add post-build action" and click it.
@@ -105,7 +116,7 @@ The Jenkins plugin supports two styles of Jenkins items: `Freestyle project` and
 
   Finally, save these configurations. When the deployment is triggered, it will post the deployment information to PingCode. If there is a PingCode `#ID` in branch name, commit message or pull request title, you will get views in PingCode agile project about what happening on deployment.
 
-#### Pipeline Project
+#### Pipeline project
 
 ##### Declarative Pipeline (recommended)
 
@@ -207,6 +218,53 @@ pipeline {
 - `releaseURL` - Optional. A URL that can view the detail deployment results. If it is empty, no related links are displayed in PingCode.
 - `workItemIdentifiers` - Optional. list of work item identifiers. If it is empty then the command will get the work item identifiers in the SCM.
 - `failOnError` - Optional. When the value is true, if the process of sending deployment data to PingCode fails, the entire deployment will be marked as failed in Jenkins, otherwise Jenkins' deployment results will not be affected by it. The default value is false.
+
+### Job event webhooks (PingCode Flow)
+
+Post Notification-compatible JSON to PingCode Flow **Jenkins Job status** webhook URLs.
+This is independent of build/deploy record sync and does **not** require the REST API app credentials.
+
+#### Configure endpoints on the Job
+
+1. Open the Job → **Configure**.
+2. Find **PingCode: Job event webhooks**.
+3. **Add Endpoint** and paste the Flow webhook URL (add again for another Flow rule).
+4. Optionally set:
+   - **Event** — `All Events`, or `QUEUED` / `STARTED` / `COMPLETED` / `FINALIZED`
+   - **Timeout** — milliseconds (default `30000`)
+   - **Retries** — extra attempts after failure (default `0`)
+   - **Branch** — regex filter (default `.*`; blank branch always matches)
+5. Save.
+
+#### Automatic lifecycle events
+
+When endpoints are configured, the plugin posts on `QUEUED`, `STARTED`, `COMPLETED`, and `FINALIZED`.
+`build.status` is the Jenkins result (`SUCCESS`, `FAILURE`, …). Failed posts are logged and do **not** fail the run.
+Flow filters by phase/status on its side.
+
+#### Custom build status
+
+Automatic events always use Jenkins `Result`. To send a **custom** `build.status` string to the same Job webhook URLs:
+
+**Pipeline** — call anywhere in the job (including mid-pipeline, e.g. before approval):
+
+```syntaxhighlighter-pre
+pingcodeJobEvent(status: 'waiting_approval')
+pingcodeJobEvent(status: 'approved', phase: 'COMPLETED', notes: 'LGTM')
+```
+
+**Freestyle** — only as a **post-build action** (**PingCode: post custom job event status**).
+It runs after build steps finish, so it is for end-of-job business labels, not mid-build states.
+
+Parameters:
+
+- `status` (required) — any non-empty string written to `build.status`
+- `phase` (optional) — `NONE` (default), `QUEUED`, `STARTED`, `COMPLETED`, or `FINALIZED`
+- `notes` (optional) — written to `build.notes`
+- `failOnError` (optional) — when true, fail the step/build if posting fails
+
+Custom notifies skip the endpoint **Event** filter (like Notification manual) but still respect **Branch**.
+If both automatic `SUCCESS` and a custom status are posted, isolate them with Flow filters or separate webhook URLs.
 
 ## View Builds/Deployments in PingCode
 
