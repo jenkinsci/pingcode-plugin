@@ -14,6 +14,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -85,17 +86,17 @@ public class JobEventPusherTest {
     @SuppressWarnings({"rawtypes", "unchecked"})
     public void buildPayloadMatchesNotificationShape() {
         Job job = mock(Job.class);
-        when(job.getName()).thenReturn("asgard");
-        when(job.getDisplayName()).thenReturn("asgard");
-        when(job.getUrl()).thenReturn("job/asgard/");
+        doReturn("asgard").when(job).getName();
+        doReturn("asgard").when(job).getDisplayName();
+        // Job#getUrl is final; JobEventPusher.jobUrl falls back when parent is null.
 
         Run run = mock(Run.class);
-        when(run.getParent()).thenReturn(job);
+        doReturn(job).when(run).getParent();
         when(run.getNumber()).thenReturn(18);
         when(run.getQueueId()).thenReturn(42L);
         when(run.getDuration()).thenReturn(1200L);
         when(run.getResult()).thenReturn(Result.SUCCESS);
-        when(run.getUrl()).thenReturn("job/asgard/18/");
+        doReturn("job/asgard/18/").when(run).getUrl();
         when(run.getAction(hudson.model.ParametersAction.class)).thenReturn(null);
 
         EnvVars env = new EnvVars();
@@ -108,6 +109,7 @@ public class JobEventPusherTest {
         String json = gson.toJson(payload);
 
         assertEquals("asgard", payload.name);
+        assertEquals("job/asgard/", payload.url);
         assertNotNull(payload.build.scm);
         assertEquals("origin/master", payload.build.scm.branch);
         assertTrue(json.contains("\"full_url\""));
@@ -161,17 +163,16 @@ public class JobEventPusherTest {
     @SuppressWarnings({"rawtypes", "unchecked"})
     public void buildPayloadAllowsCustomStatusAndNotes() {
         Job job = mock(Job.class);
-        when(job.getName()).thenReturn("asgard");
-        when(job.getDisplayName()).thenReturn("asgard");
-        when(job.getUrl()).thenReturn("job/asgard/");
+        doReturn("asgard").when(job).getName();
+        doReturn("asgard").when(job).getDisplayName();
 
         Run run = mock(Run.class);
-        when(run.getParent()).thenReturn(job);
+        doReturn(job).when(run).getParent();
         when(run.getNumber()).thenReturn(18);
         when(run.getQueueId()).thenReturn(42L);
         when(run.getDuration()).thenReturn(0L);
         when(run.getResult()).thenReturn(Result.SUCCESS);
-        when(run.getUrl()).thenReturn("job/asgard/18/");
+        doReturn("job/asgard/18/").when(run).getUrl();
         when(run.getAction(hudson.model.ParametersAction.class)).thenReturn(null);
 
         JobEventPayload payload =

@@ -7,6 +7,7 @@ import hudson.Util;
 import hudson.model.AbstractProject;
 import hudson.model.Run;
 import hudson.model.TaskListener;
+import java.io.IOException;
 import hudson.tasks.BuildStepDescriptor;
 import hudson.tasks.Notifier;
 import hudson.tasks.Publisher;
@@ -52,7 +53,7 @@ public class PCDeployNotifier extends Notifier implements SimpleBuildStep {
 
     @Override
     public void perform(@NotNull Run<?, ?> run, @NotNull FilePath workspace, @NotNull Launcher launcher,
-            @NotNull TaskListener listener) {
+            @NotNull TaskListener listener) throws IOException {
         DeploySync.send(
                 run,
                 workspace,

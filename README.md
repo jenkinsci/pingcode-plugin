@@ -83,34 +83,10 @@ To push job lifecycle events from Jenkins:
 4. Optionally set timeout (default `30000` ms).
 5. Save.
 
-The plugin posts Notification-compatible JSON on `QUEUED`, `STARTED`, `COMPLETED`, and `FINALIZED`
-(`build.phase` / `build.status` as strings). `QUEUED` is emitted when the run starts (with the
-approximate queue-entry timestamp), matching the Notification plugin. Flow can filter by stage/status on its side.
+The plugin posts Notification-compatible JSON on `STARTED`, `COMPLETED`, and `FINALIZED`
+(`build.phase` / `build.status` as strings). Flow can filter by stage/status on its side.
 Failed webhook posts are logged and **do not** fail the Jenkins run.
 This is independent of PingCode build/deploy record sync.
-
-##### Custom build status (Flow)
-
-Automatic lifecycle events still use Jenkins `Result` for `build.status` (`SUCCESS`, `FAILURE`, …).
-To send a **custom** status string to the same Flow webhook URLs:
-
-1. Configure **PingCode: Job event webhooks** on the Job (same as above).
-2. From Pipeline, call:
-
-```groovy
-pingcodeJobEvent(status: 'waiting_approval')
-pingcodeJobEvent(status: 'approved', phase: 'COMPLETED', notes: 'LGTM')
-```
-
-Or add the Freestyle post-build action **PingCode: post custom job event status**.
-
-- `status` (required): any non-empty string written to `build.status`
-- `phase` (optional): one of `NONE` (default), `QUEUED`, `STARTED`, `COMPLETED`, `FINALIZED`
-- `notes` (optional): written to `build.notes`
-- `failOnError` (optional): when true, fail the step/build if posting fails
-
-Custom notifies skip the endpoint Event filter (like Notification manual) but still respect Branch filters.
-Flow Element must match the same custom `status` string (standard Result filters alone are not enough).
 
 ### Freestyle project
 

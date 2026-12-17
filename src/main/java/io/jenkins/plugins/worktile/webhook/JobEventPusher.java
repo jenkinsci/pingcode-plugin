@@ -186,7 +186,7 @@ public final class JobEventPusher {
         // Notification uses job.getName(), not getFullName()
         payload.name = job.getName();
         payload.displayName = job.getDisplayName();
-        payload.url = job.getUrl();
+        payload.url = jobUrl(job);
 
         JobEventPayload.Build build = new JobEventPayload.Build();
         build.number = run.getNumber();
@@ -289,6 +289,18 @@ public final class JobEventPusher {
             return url;
         }
         return environment.expand(url);
+    }
+
+    /**
+     * {@link Job#getUrl()} is final and requires a parent ItemGroup. Unit tests mock Job without a
+     * parent; fall back to a Notification-shaped relative path from the job name.
+     */
+    static String jobUrl(Job<?, ?> job) {
+        if (job.getParent() == null) {
+            String name = job.getName();
+            return name == null || name.isEmpty() ? "" : "job/" + name + "/";
+        }
+        return job.getUrl();
     }
 
     private static String absoluteUrl(Run<?, ?> run) {
