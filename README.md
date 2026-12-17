@@ -251,6 +251,8 @@ Ref `pingcodeDeployRecord`, you can get the following information:
 Post Notification-compatible JSON to PingCode Flow webhook URLs.
 This is independent of build/deploy record sync and does **not** require the REST API app credentials.
 
+Configure webhook endpoints on the Job once (Freestyle or Pipeline). After that, lifecycle events are posted automatically. Optionally post a **custom** `build.status` from Freestyle post-build actions or Pipeline steps.
+
 #### Get the webhook URL from Flow
 
 1. In PingCode Flow, open the Jenkins Job related trigger element in your rule (for example **变更Jenkins Job状态**).
@@ -258,44 +260,103 @@ This is independent of build/deploy record sync and does **not** require the RES
 
 #### Configure endpoints on the Job
 
-1. Open the Jenkins Job → **Configure**.
+1. Open the Job → **Configure**.
 2. Find **PingCode: Job event webhooks**.
-3. **Add Endpoint** and paste the webhook URL copied from Flow.
-4. Optionally set:
-   - **Event** — `All Events`, or `QUEUED` / `STARTED` / `COMPLETED` / `FINALIZED`
-   - **Timeout** — milliseconds (default `30000`)
-   - **Retries** — extra attempts after failure (default `0`)
-   - **Branch** — regex filter (default `.*`; blank branch always matches)
-5. Save.
+3. Click **Add Endpoint** and paste the webhook URL copied from Flow.
+4. Enter the following information:
 
-#### Automatic lifecycle events
+   - `Event` - Optional. Job lifecycle event triggering notification. Default `All Events` (or `QUEUED` / `STARTED` / `COMPLETED` / `FINALIZED`).
+   - `URL` - Required. Where to send messages (the Flow webhook URL).
+   - `Timeout` - Optional. Timeout in ms. Default `30000`.
+   - `Retries` - Optional. Extra attempts after failure. Default `0`.
+   - `Branch` - Optional. Notify on matching branches only (regex). Default `.*`.
+
+   ![PingCode Job event webhooks endpoints](docs/images/job-event-webhooks-endpoints.jpg)
+
+5. Save.
 
 When endpoints are configured, the plugin posts on `QUEUED`, `STARTED`, `COMPLETED`, and `FINALIZED`.
 `build.status` is the Jenkins result (`SUCCESS`, `FAILURE`, …). Failed posts are logged and do **not** fail the run.
 Flow filters by phase/status on its side.
 
-#### Custom build status
+#### Freestyle project
 
-Automatic events always use Jenkins `Result`. To send a **custom** `build.status` string to the same Job webhook URLs:
+Automatic lifecycle events only need the Job endpoints above.
 
-**Pipeline** — call anywhere in the job (including mid-pipeline, e.g. before approval):
+To post a **custom** `build.status` at the end of the build:
+
+  1. Go into a specific Freestyle project in Jenkins.
+  2. Find "Add post-build action" and click it.
+
+  ![post.png](https://ftp.bmp.ovh/imgs/2020/08/5d033ad82a35cf5b.png)
+
+##### Post custom job event status
+
+   1. Select `PingCode: post custom job event status`.
+   2. Enter the following information:
+
+       - `Status` - Required. Any non-empty string written to `build.status`.
+       - `Phase` - Optional. One of `NONE` (default), `QUEUED`, `STARTED`, `COMPLETED`, `FINALIZED`.
+       - `Notes` - Optional. Written to `build.notes`.
+       - `Fail on error` - Optional. When true, fail the build if posting fails.
+
+  Finally, save these configurations. The action runs after build steps finish (end-of-job business labels, not mid-build states).
+  Custom notifies skip the endpoint `Event` filter but still respect `Branch`.
+  If both automatic `SUCCESS` and a custom status are posted, isolate them with Flow filters or separate webhook URLs.
+
+#### Pipeline project
+
+Automatic lifecycle events only need the Job endpoints above.
+
+##### Post custom job event status
+
+Call `pingcodeJobEvent` anywhere in the job (including mid-pipeline, e.g. before approval) to post a custom `build.status` to the same Job webhook URLs.
+
+###### Declarative Pipeline
 
 ```syntaxhighlighter-pre
-pingcodeJobEvent(status: 'waiting_approval')
-pingcodeJobEvent(status: 'approved', phase: 'COMPLETED', notes: 'LGTM')
+pipeline {
+    agent any
+    stages {
+        stage('Build') {
+            steps {
+                checkout scm
+                sh 'echo build'
+                pingcodeJobEvent(
+                    status: 'waiting_approval',
+                    phase: 'NONE',
+                    notes: 'need review',
+                    failOnError: false
+                )
+            }
+        }
+    }
+}
 ```
 
-**Freestyle** — only as a **post-build action** (**PingCode: post custom job event status**).
-It runs after build steps finish, so it is for end-of-job business labels, not mid-build states.
+###### Scripted Pipeline
 
-Parameters:
+```syntaxhighlighter-pre
+node {
+    checkout scm
+    sh 'echo build'
+    pingcodeJobEvent(
+        status: 'waiting_approval',
+        phase: 'NONE',
+        notes: 'need review',
+        failOnError: false
+    )
+}
+```
 
-- `status` (required) — any non-empty string written to `build.status`
-- `phase` (optional) — `NONE` (default), `QUEUED`, `STARTED`, `COMPLETED`, or `FINALIZED`
-- `notes` (optional) — written to `build.notes`
-- `failOnError` (optional) — when true, fail the step/build if posting fails
+About `pingcodeJobEvent`, you can get the following information:
 
-Custom notifies skip the endpoint **Event** filter (like Notification manual) but still respect **Branch**.
+- `status` - Required. Any non-empty string written to `build.status`.
+- `phase` - Optional. One of `NONE` (default), `QUEUED`, `STARTED`, `COMPLETED`, `FINALIZED`.
+- `notes` - Optional. Written to `build.notes`.
+- `failOnError` - Optional. When true, fail the step if posting fails. The default value is false.
+
+Custom notifies skip the endpoint `Event` filter but still respect `Branch`.
 If both automatic `SUCCESS` and a custom status are posted, isolate them with Flow filters or separate webhook URLs.
 
 ## View Builds/Deployments in PingCode
