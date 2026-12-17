@@ -8,9 +8,7 @@
 
 ### Using PingCode `ID`
 
-Using `#ID` in your commit messages, branch names and pull request titles, then the Jenkins plugin will automatically connect related builds and deployments when the job is running. As a result, team members will find the builds/deployments with related work items. `ID` is a unique identifier of a work item which can be found in PingCode at the top-left corner in its popup window.
-
-Identifier rule: `#prefix-number`, where **prefix** is 1–15 letters or digits (`[A-Za-z0-9]{1,15}`) and **number** is one or more digits. Matches are normalized to uppercase (for example `#flw-24947` → `FLW-24947`). Underscores are not accepted.
+Using `#ID`in your commit messages, branch names and pull request titles, then the Jenkins plugin will automatically connect related builds and deployments when the job is running. As a result, team members will find the builds/deployments with related work items. `ID` is a unique identifier of a work item which can be found in PingCode at the top-left corner in its popup window.
 
 | Category                              | Syntax                                                  | Example                                    |
 | ------------------------------------- | ------------------------------------------------------- | ------------------------------------------ |
@@ -47,13 +45,11 @@ Identifier rule: `#prefix-number`, where **prefix** is 1–15 letters or digits 
    - Permission - The range of data that can be accessed. Give `DevOps data integration: Build` and `DevOps data integration: Delivery` read and write permission.
 5. Copy Client ID and Client Secret.
 
-The plugin talks to PingCode Open API **v2** (`{endpoint}/v2/...`), including `/v2/auth/token`, `/v2/devops/builds`, `/v2/devops/deploys`, and `/v2/devops/environments`.
-
 ### Configure Plugin
 
 1. On the left navigation bar > `Manage Jenkins` > `Configure System` > `PingCode application`.
 2. Enter the following information:
-    - `Endpoint` - The URL of PingCode REST API root (without `/v1` or `/v2`). The default value is `https://open.pingcode.com`.
+    - `Endpoint` - The URL of PingCode REST API. The default value is `https://open.pingcode.com`.
     - `Client id` - Copy from PingCode `Custom application` page (Client ID column).
     - `Client secret` - Click Add > Jenkins
       - For Kind, select `Secret text`.
@@ -65,28 +61,8 @@ The plugin talks to PingCode Open API **v2** (`{endpoint}/v2/...`), including `/
 
 ## Usage
 
-The Jenkins plugin supports **Freestyle**, **Scripted Pipeline**, and **Declarative Pipeline**.
-Worktile-named steps (`worktileBuildRecord` / `worktileDeployRecord`) remain available for compatibility;
-prefer the PingCode-named steps for new jobs.
-
-Build and deploy sync are **idempotent for the same Jenkins run**: repeating the step updates the
-existing PingCode record instead of creating duplicates (deploy ids are remembered per environment).
-
-### Job event webhooks (PingCode Flow)
-
-Each PingCode Flow **Jenkins Job status** trigger element exposes its own webhook URL.
-To push job lifecycle events from Jenkins:
-
-1. Open the Job → **Configure**.
-2. Find **PingCode: Job event webhooks**.
-3. **Add webhook endpoint** and paste the Flow webhook URL (use **Add** again for another Flow rule).
-4. Optionally set timeout (default `30000` ms).
-5. Save.
-
-The plugin posts Notification-compatible JSON on `STARTED`, `COMPLETED`, and `FINALIZED`
-(`build.phase` / `build.status` as strings). Flow can filter by stage/status on its side.
-Failed webhook posts are logged and **do not** fail the Jenkins run.
-This is independent of PingCode build/deploy record sync.
+The Jenkins plugin supports two styles of Jenkins items: `Freestyle project` and `pipeline`
+(including Declarative Pipeline).
 
 ### Freestyle project
 
@@ -110,7 +86,7 @@ This is independent of PingCode build/deploy record sync.
       - `Result url` - Optional. A url of result for display in pingcode. if empty, the jenkins console result url will be used.
          ![result url](https://ftp.bmp.ovh/imgs/2020/08/ab6d2a256c19640f.png)
 
-      - `Specified identifiers` - Optional. Comma-separated identifiers using the same token rule as `#ID` (`prefix-number`, optional `#`, uppercased). Example: `PLM-100,PLM-101`. If empty, identifiers are taken from SCM.
+      - `Specified identifiers` - Optional. list of work item identifiers. for example `PLM-100,PLM-101`. If it is empty then the command will get the work item identifiers in the SCM.
                ![specified identifiers](https://s1.ax1x.com/2022/05/17/O4XHij.png)
 
   Finally, save these configurations. When the build is triggered, it will post the build information to PingCode. If there is a PingCode `#ID` in branch name, commit message or pull request title, you will get views in PingCode agile project about what happening on build.
@@ -123,7 +99,7 @@ This is independent of PingCode build/deploy record sync.
        - `Release name` - Required. The name of the release. You can use environment variables for dynamic variable substitution in the name. For example: `release-${BUILD_ID}`, which means that the release name is dynamically generated using the `BUILD_ID`. All environment variables injected by the plugin can be used. If the environment variable does not exist, the source character will be retained.
        - `Environment name` - Required. The name of environment that the code will be deployed to. If the environment does not exist, the plugin will automatically create.
        - `Release URL` - Optional. A URL that can view the detail deployment results. If it is empty, no related links are displayed in PingCode.
-       - `Specified identifiers` - Optional. Comma-separated identifiers using the same token rule as `#ID` (`prefix-number`, optional `#`, uppercased). Example: `PLM-100,PLM-101`. If empty, identifiers are taken from SCM.
+       - `Specified identifiers` - Optional. list of work item identifiers. for example `PLM-100,PLM-101`. If it is empty then the command will get the work item identifiers in the SCM.
 
        ![YbTMt0.png](https://s1.ax1x.com/2022/05/17/O4jKFH.png)
 
@@ -161,7 +137,7 @@ pipeline {
 }
 ```
 
-##### Scripted Pipeline — send build information
+##### Send build information
 
   This is an example snippet of a very simple "build" stage set up in a Jenkinsfile. When the pipeline is triggered, it will post the build information to PingCode. If there is a PingCode `#ID` in branch name, commit message or pull request title, you will get views in PingCode agile project about what happening on build.
 
@@ -199,7 +175,7 @@ pipeline {
 - `workItemIdentifiers` - Optional. list of work item identifiers. If it is empty then the command will get the work item identifiers in the SCM.
 - `failOnError` - Optional. When the value is true, if the process of sending build data to PingCode fails, the entire build will be marked as failed in Jenkins, otherwise Jenkins' build results will not be affected by it. The default value is false.
 
-##### Scripted Pipeline — send deployment information
+##### Send deployment information
 
   Below is an example of a very simple "deployment" stage set up in a Jenkinsfile. When the pipeline is triggered, it will post the deployment information to PingCode. If there is a PingCode `#ID` in branch name, commit message or pull request title, you will get views in PingCode agile project about what happening on deployment.
 
