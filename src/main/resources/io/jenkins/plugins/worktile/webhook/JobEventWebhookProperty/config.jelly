@@ -1,12 +1,14 @@
 <?jelly escape-by-default='true' ?>
 <j:jelly xmlns:j="jelly:core" xmlns:f="/lib/form">
-  <f:entry title="Webhook endpoints" field="endpoints">
-    <f:repeatableProperty field="endpoints" minimum="0" header="Endpoint" add="Add webhook endpoint"/>
-  </f:entry>
-  <f:description>
-    Paste webhook URLs from PingCode Flow Jenkins trigger elements.
-    Each Flow rule has its own URL — add one endpoint per rule.
-    Events are posted automatically on job STARTED, COMPLETED, and FINALIZED
-    (Notification-compatible JSON). Failed posts are logged and do not fail the run.
-  </f:description>
+  <f:section title="PingCode: Job event webhooks">
+    <!-- No @header: avoids drag handle + per-item title (Jenkins only shows grip when header is set). -->
+    <f:entry title="Webhook Endpoints" field="endpoints">
+      <f:repeatableProperty field="endpoints" minimum="0" add="Add Endpoint"/>
+    </f:entry>
+    <f:description>
+      Paste webhook URLs from PingCode Flow Jenkins trigger elements.
+      Each Flow rule has its own URL — add one endpoint per rule.
+      Events are posted as Notification-compatible JSON. Failed posts are logged and do not fail the run.
+    </f:description>
+  </f:section>
 </j:jelly>

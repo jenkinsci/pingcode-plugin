@@ -10,7 +10,7 @@ import io.jenkins.plugins.worktile.service.PCService;
 
 /**
  * Orchestrates build payload creation and idempotent sync to PingCode.
- * WT*/PC* notifiers and pipeline steps delegate here.
+ * WT/PC notifiers and pipeline steps delegate here.
  */
 public final class BuildSync {
 
