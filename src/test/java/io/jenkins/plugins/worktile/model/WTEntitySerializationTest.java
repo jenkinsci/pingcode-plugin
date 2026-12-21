@@ -4,10 +4,12 @@ import com.google.gson.FieldNamingPolicy;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
+import com.google.gson.reflect.TypeToken;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 public class WTEntitySerializationTest {
@@ -58,5 +60,20 @@ public class WTEntitySerializationTest {
 
         JsonObject json = gson.toJsonTree(entity).getAsJsonObject();
         assertEquals("https://example.com/release", json.get("release_url").getAsString());
+    }
+
+    @Test
+    public void paginationResponseReadsPrivateValues() {
+        WTPaginationResponse<WTEnvironmentSchema> response =
+                gson.fromJson(
+                        "{\"page_index\":0,\"values\":[{\"name\":\"accept-24911\"}]}",
+                        new TypeToken<WTPaginationResponse<WTEnvironmentSchema>>() {}.getType());
+        assertEquals("accept-24911", response.firstValue().name);
+
+        WTPaginationResponse<WTEnvironmentSchema> empty =
+                gson.fromJson(
+                        "{\"values\":[]}",
+                        new TypeToken<WTPaginationResponse<WTEnvironmentSchema>>() {}.getType());
+        assertNull(empty.firstValue());
     }
 }

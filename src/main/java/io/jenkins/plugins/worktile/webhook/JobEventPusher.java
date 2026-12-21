@@ -184,23 +184,23 @@ public final class JobEventPusher {
         Job<?, ?> job = run.getParent();
         JobEventPayload payload = new JobEventPayload();
         // Notification uses job.getName(), not getFullName()
-        payload.name = job.getName();
-        payload.displayName = job.getDisplayName();
-        payload.url = jobUrl(job);
+        payload.setName(job.getName());
+        payload.setDisplayName(job.getDisplayName());
+        payload.setUrl(jobUrl(job));
 
         JobEventPayload.Build build = new JobEventPayload.Build();
-        build.number = run.getNumber();
-        build.queueId = run.getQueueId();
-        build.timestamp = timestamp;
-        build.duration = run.getDuration();
-        build.phase = phase;
-        build.status = statusOverride != null ? statusOverride : statusOf(run);
-        build.url = run.getUrl();
-        build.fullUrl = absoluteUrl(run);
-        build.notes = emptyToNull(notes);
-        build.scm = buildScm(environment);
-        build.parameters = buildParameters(run);
-        payload.build = build;
+        build.setNumber(run.getNumber());
+        build.setQueueId(run.getQueueId());
+        build.setTimestamp(timestamp);
+        build.setDuration(run.getDuration());
+        build.setPhase(phase);
+        build.setStatus(statusOverride != null ? statusOverride : statusOf(run));
+        build.setUrl(run.getUrl());
+        build.setFullUrl(absoluteUrl(run));
+        build.setNotes(emptyToNull(notes));
+        build.setScm(buildScm(environment));
+        build.setParameters(buildParameters(run));
+        payload.setBuild(build);
         return payload;
     }
 
@@ -229,13 +229,13 @@ public final class JobEventPusher {
         if (environment == null) {
             return scm;
         }
-        scm.url = emptyToNull(environment.get("GIT_URL"));
+        scm.setUrl(emptyToNull(environment.get("GIT_URL")));
         String branch = emptyToNull(environment.get("GIT_BRANCH"));
         if (branch == null) {
             branch = emptyToNull(environment.get("BRANCH_NAME"));
         }
-        scm.branch = branch;
-        scm.commit = emptyToNull(environment.get("GIT_COMMIT"));
+        scm.setBranch(branch);
+        scm.setCommit(emptyToNull(environment.get("GIT_COMMIT")));
         return scm;
     }
 
@@ -296,11 +296,16 @@ public final class JobEventPusher {
      * parent; fall back to a Notification-shaped relative path from the job name.
      */
     static String jobUrl(Job<?, ?> job) {
-        if (job.getParent() == null) {
-            String name = job.getName();
-            return name == null || name.isEmpty() ? "" : "job/" + name + "/";
+        try {
+            String url = job.getUrl();
+            if (url != null && !url.isEmpty()) {
+                return url;
+            }
+        } catch (NullPointerException ignored) {
+            // Mocked Job instances used in unit tests have no parent ItemGroup.
         }
-        return job.getUrl();
+        String name = job.getName();
+        return name == null || name.isEmpty() ? "" : "job/" + name + "/";
     }
 
     private static String absoluteUrl(Run<?, ?> run) {

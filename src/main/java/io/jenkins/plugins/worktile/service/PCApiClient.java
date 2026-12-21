@@ -76,7 +76,7 @@ public class PCApiClient implements BuildClient, DeployClient, EnvironmentClient
     WTPaginationResponse<WTEnvironmentSchema> response =
         gson.fromJson(
             json, new TypeToken<WTPaginationResponse<WTEnvironmentSchema>>() {}.getType());
-    return response.values.length == 0 ? null : response.values[0];
+    return response == null ? null : response.firstValue();
   }
 
   @Override

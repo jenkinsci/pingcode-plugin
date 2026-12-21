@@ -108,10 +108,10 @@ public class JobEventPusherTest {
                 JobEventPusher.buildPayload(run, "COMPLETED", env, 1700000000000L);
         String json = gson.toJson(payload);
 
-        assertEquals("asgard", payload.name);
-        assertEquals("job/asgard/", payload.url);
-        assertNotNull(payload.build.scm);
-        assertEquals("origin/master", payload.build.scm.branch);
+        assertEquals("asgard", payload.getName());
+        assertEquals("job/asgard/", payload.getUrl());
+        assertNotNull(payload.getBuild().getScm());
+        assertEquals("origin/master", payload.getBuild().getScm().getBranch());
         assertTrue(json.contains("\"full_url\""));
         assertTrue(json.contains("\"phase\":\"COMPLETED\""));
         assertTrue(json.contains("\"status\":\"SUCCESS\""));
@@ -125,18 +125,18 @@ public class JobEventPusherTest {
     @Test
     public void payloadSerializesNotificationCompatibleFields() {
         JobEventPayload payload = new JobEventPayload();
-        payload.name = "demo-job";
-        payload.url = "job/demo-job/";
+        payload.setName("demo-job");
+        payload.setUrl("job/demo-job/");
         JobEventPayload.Build build = new JobEventPayload.Build();
-        build.number = 18;
-        build.phase = "COMPLETED";
-        build.status = "SUCCESS";
-        build.url = "job/demo-job/18/";
-        build.fullUrl = "http://localhost:8080/job/demo-job/18/";
+        build.setNumber(18);
+        build.setPhase("COMPLETED");
+        build.setStatus("SUCCESS");
+        build.setUrl("job/demo-job/18/");
+        build.setFullUrl("http://localhost:8080/job/demo-job/18/");
         JobEventPayload.Scm scm = new JobEventPayload.Scm();
-        scm.branch = "origin/main";
-        build.scm = scm;
-        payload.build = build;
+        scm.setBranch("origin/main");
+        build.setScm(scm);
+        payload.setBuild(build);
 
         String json = gson.toJson(payload);
         assertTrue(json.contains("\"full_url\""));
@@ -185,9 +185,9 @@ public class JobEventPusherTest {
                         "need review");
         String json = gson.toJson(payload);
 
-        assertEquals("waiting_approval", payload.build.status);
-        assertEquals("need review", payload.build.notes);
-        assertEquals(JobEventPusher.PHASE_NONE, payload.build.phase);
+        assertEquals("waiting_approval", payload.getBuild().getStatus());
+        assertEquals("need review", payload.getBuild().getNotes());
+        assertEquals(JobEventPusher.PHASE_NONE, payload.getBuild().getPhase());
         assertTrue(json.contains("\"status\":\"waiting_approval\""));
         assertTrue(json.contains("\"notes\":\"need review\""));
         assertTrue(json.contains("\"phase\":\"NONE\""));
