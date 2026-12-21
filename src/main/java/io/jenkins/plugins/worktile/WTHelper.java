@@ -69,7 +69,7 @@ public class WTHelper {
     }
 
     public static long toSafeTs(long time) {
-        return Math.round(Math.floorDiv(time, 1000));
+        return Math.round(Math.floorDiv(time, 1000L));
     }
 
     public static String resolveOverview(Run<?, ?> run, String overviewPattern, String defaultSummary) {
