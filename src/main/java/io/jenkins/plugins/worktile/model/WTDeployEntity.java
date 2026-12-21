@@ -36,7 +36,7 @@ public class WTDeployEntity {
 
         EnvVars vars = WTHelper.safeEnvVars(run);
         entity.releaseName = vars.expand(releaseName);
-        entity.releaseUrl = vars.expand(releaseUrl);
+        entity.releaseUrl = optionalReleaseUrl(vars.expand(releaseUrl));
         entity.envId = envId;
         entity.status = status;
         entity.startAt = WTHelper.toSafeTs(run.getStartTimeInMillis());
@@ -53,6 +53,13 @@ public class WTDeployEntity {
         }
 
         return entity;
+    }
+
+    static String optionalReleaseUrl(String releaseUrl) {
+        if (WTHelper.isBlank(releaseUrl)) {
+            return null;
+        }
+        return releaseUrl.trim();
     }
 
     public String toString() {
