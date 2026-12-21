@@ -20,7 +20,7 @@ public class WTLogger implements Serializable {
   public void error(String message) {
     this.listener.getLogger()
         .println("PINGCODE - [ERROR] This is probably a problem with pingcode plugin, verbose information as blow");
-    this.listener.getLogger().println("WT - [ERROR] " + message);
+    this.listener.getLogger().println("PINGCODE - [ERROR] " + message);
     this.listener.getLogger().println(
         "PINGCODE - [ERROR] please issue this problem at " + "https://github.com/jenkinsci/pingcode-plugin/issues");
   }

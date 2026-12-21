@@ -38,4 +38,25 @@ public class WTEntitySerializationTest {
         assertFalse(json.has("work_item_identifiers"));
         assertEquals("FLW-24923", json.getAsJsonArray("workitem_identifiers").get(0).getAsString());
     }
+
+    @Test
+    public void deployEntityOmitsBlankReleaseUrl() {
+        WTDeployEntity entity = new WTDeployEntity();
+        entity.releaseUrl = WTDeployEntity.optionalReleaseUrl("");
+
+        JsonObject json = gson.toJsonTree(entity).getAsJsonObject();
+        assertFalse(json.has("release_url"));
+        assertEquals(null, WTDeployEntity.optionalReleaseUrl(null));
+        assertEquals(null, WTDeployEntity.optionalReleaseUrl("   "));
+        assertEquals("https://example.com/release", WTDeployEntity.optionalReleaseUrl(" https://example.com/release "));
+    }
+
+    @Test
+    public void deployEntityKeepsReleaseUrlWhenPresent() {
+        WTDeployEntity entity = new WTDeployEntity();
+        entity.releaseUrl = WTDeployEntity.optionalReleaseUrl("https://example.com/release");
+
+        JsonObject json = gson.toJsonTree(entity).getAsJsonObject();
+        assertEquals("https://example.com/release", json.get("release_url").getAsString());
+    }
 }
