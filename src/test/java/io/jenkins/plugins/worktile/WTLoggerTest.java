@@ -20,5 +20,7 @@ public class WTLoggerTest {
         String text = out.toString(StandardCharsets.UTF_8.name());
         assertTrue(text.contains("PINGCODE - [ERROR] 'release_url'不是有效的字符串(不是URL格式)"));
         assertFalse(text.contains("WT - [ERROR]"));
+        assertFalse(text.contains("please issue this problem"));
+        assertFalse(text.contains("https://github.com/jenkinsci/pingcode-plugin/issues"));
     }
 }
