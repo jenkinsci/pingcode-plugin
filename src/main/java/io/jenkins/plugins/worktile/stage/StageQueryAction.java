@@ -36,29 +36,37 @@ public final class StageQueryAction implements RootAction {
         public void doIndex(StaplerRequest request, StaplerResponse response,
                 @QueryParameter("job_full_name") String fullName) throws IOException, InterruptedException {
             if (!"GET".equals(request.getMethod())) {
-                response.sendError(405);
+                error(response, 405, "METHOD_NOT_ALLOWED");
                 return;
             }
             if (fullName == null || fullName.isEmpty()) {
-                response.sendError(422);
+                error(response, 422, "INVALID_REQUEST");
+                return;
+            }
+            // An authenticated caller lacking Jenkins.READ gets 403. Item lookup
+            // intentionally hides jobs without Item.READ as 404, avoiding name disclosure.
+            try {
+                Jenkins.get().checkPermission(Jenkins.READ);
+            } catch (org.acegisecurity.AccessDeniedException ex) {
+                error(response, 403, "FORBIDDEN");
                 return;
             }
             WorkflowJob job = Jenkins.get().getItemByFullName(fullName, WorkflowJob.class);
             if (job == null) {
-                response.sendError(404);
+                error(response, 404, "JOB_NOT_FOUND");
                 return;
             }
             List<String> names;
             try {
                 names = StageDefinitions.names(job);
             } catch (org.acegisecurity.AccessDeniedException ex) {
-                response.sendError(403);
+                error(response, 403, "FORBIDDEN");
                 return;
             } catch (StageDefinitions.UnsupportedDefinitionException ex) {
-                response.sendError(422);
+                error(response, 422, "UNSUPPORTED_DEFINITION");
                 return;
             } catch (IOException ex) {
-                response.sendError(502);
+                error(response, 502, "SCM_UNREADABLE");
                 return;
             }
             List<Map<String, String>> stages = new ArrayList<>();
@@ -68,6 +76,12 @@ public final class StageQueryAction implements RootAction {
             result.put("stages", stages);
             response.setContentType("application/json;charset=UTF-8");
             new Gson().toJson(result, response.getWriter());
+        }
+
+        private void error(StaplerResponse response, int status, String code) throws IOException {
+            response.setStatus(status);
+            response.setContentType("application/json;charset=UTF-8");
+            new Gson().toJson(Collections.singletonMap("error_code", code), response.getWriter());
         }
     }
 }
