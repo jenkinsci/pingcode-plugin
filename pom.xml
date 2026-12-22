@@ -235,6 +235,11 @@
           <artifactId>maven-license-plugin</artifactId>
           <version>1.17</version>
         </plugin>
+        <!-- Parent POM 3.50 pins maven-deploy-plugin 2.8.2, which rejects the id::url altDeploymentRepository syntax used by GitHub CD. -->
+        <plugin>
+          <artifactId>maven-deploy-plugin</artifactId>
+          <version>3.1.4</version>
+        </plugin>
       </plugins>
     </pluginManagement>
   </build>
