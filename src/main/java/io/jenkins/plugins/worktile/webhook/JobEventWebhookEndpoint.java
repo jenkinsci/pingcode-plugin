@@ -26,6 +26,7 @@ public class JobEventWebhookEndpoint extends AbstractDescribableImpl<JobEventWeb
     public static final int DEFAULT_TIMEOUT_MS = 30_000;
     public static final int DEFAULT_RETRIES = 0;
     public static final String DEFAULT_EVENT = "all";
+    public static final String STAGE_EVENT = "pipeline_stage";
     public static final String DEFAULT_BRANCH = ".*";
 
     private final String event;
@@ -82,7 +83,7 @@ public class JobEventWebhookEndpoint extends AbstractDescribableImpl<JobEventWeb
      * ({@code QUEUED}/{@code STARTED}/{@code COMPLETED}/{@code FINALIZED}).
      */
     public boolean matchesPhase(String phase) {
-        if (phase == null || phase.isEmpty()) {
+        if (phase == null || phase.isEmpty() || matchesStageEvent()) {
             return false;
         }
         if (event == null
@@ -92,6 +93,11 @@ public class JobEventWebhookEndpoint extends AbstractDescribableImpl<JobEventWeb
             return true;
         }
         return event.equalsIgnoreCase(phase);
+    }
+
+    /** Stage events use an independent subscription and never ride lifecycle endpoints. */
+    public boolean matchesStageEvent() {
+        return STAGE_EVENT.equalsIgnoreCase(event);
     }
 
     /**
@@ -131,6 +137,7 @@ public class JobEventWebhookEndpoint extends AbstractDescribableImpl<JobEventWeb
             model.add("Job Started", "started");
             model.add("Job Completed", "completed");
             model.add("Job Finalized", "finalized");
+            model.add("Pipeline Stage", STAGE_EVENT);
             return model;
         }
 

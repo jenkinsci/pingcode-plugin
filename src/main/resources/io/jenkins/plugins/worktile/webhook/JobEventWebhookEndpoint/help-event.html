@@ -1,5 +1,6 @@
 <div>
-  Which job lifecycle phase triggers this endpoint.
+  Which event triggers this endpoint.
   <b>All Events</b> posts on QUEUED, STARTED, COMPLETED, and FINALIZED
   (QUEUED is emitted when the run starts, with the approximate queue-entry time — same as Notification).
+  <b>Pipeline Stage</b> is an independent subscription for top-level stage status changes and does not receive Job lifecycle events.
 </div>
