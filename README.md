@@ -244,3 +244,7 @@ Get views in PingCode agile project about what’s happening and insights with y
 - Deployment
 
 If you have any questions, please visit [https://pingcode.com/](https://pingcode.com/) and they will route it to the correct team to help you.
+
+## Releases
+
+This plugin is released through Jenkins GitHub continuous delivery. After `1.1.17`, versions look like `1.1.<commit-depth>.v<commit>`, for example `1.1.278.v44e130a_0b_0d9`.
