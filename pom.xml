@@ -50,16 +50,6 @@
       <url>https://opensource.org/licenses/MIT</url>
     </license>
   </licenses>
-  <build>
-    <plugins>
-      <!-- Jenkins parent 3.50 still uses maven-antrun-plugin `tasks`; 3.x removes it. -->
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-antrun-plugin</artifactId>
-        <version>1.8</version>
-      </plugin>
-    </plugins>
-  </build>
   <dependencyManagement>
     <dependencies>
       <dependency>
@@ -280,6 +270,14 @@
         </plugin>
       </plugins>
     </pluginManagement>
+    <plugins>
+      <!-- Jenkins parent 3.50 still uses maven-antrun-plugin `tasks`; 3.x removes it. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <version>1.8</version>
+      </plugin>
+    </plugins>
   </build>
 
   <!-- Parent POM 3.50 predates the plugin-pom quick-build profile used by JEP-229 CD. -->
