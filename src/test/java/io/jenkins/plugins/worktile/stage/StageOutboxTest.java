@@ -131,12 +131,9 @@ public class StageOutboxTest {
                 "pipeline { agent any; stages { stage('ok') { steps { echo 'x' } } } }");
         subscribe(job, stageUrl(), "pipeline_stage", legacyUrl(), "all");
         j.assertBuildStatusSuccess(job.scheduleBuild2(0));
-        waitUntil(new Wait() { public boolean ok() { return !legacyHook.bodies.isEmpty(); } }, 10);
         waitForStageStatus("ok", "SUCCESS");
-        for (String body : legacyHook.bodies) {
-            assertFalse(body.contains("pipeline_stage_status_changed"));
-            assertTrue(body.contains("\"phase\""));
-        }
+        Thread.sleep(800);
+        assertTrue(legacyHook.bodies.isEmpty());
         for (String body : stageHook.bodies) {
             JsonObject json = new JsonParser().parse(body).getAsJsonObject();
             assertEquals("pipeline_stage_status_changed", json.get("event_type").getAsString());
