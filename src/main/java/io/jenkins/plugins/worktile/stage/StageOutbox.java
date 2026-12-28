@@ -72,7 +72,6 @@ public final class StageOutbox {
                 node.lastStatus = status;
                 node.sequence = node.sequence + 1;
                 Pending pending = new Pending();
-                pending.subscription = subscription;
                 pending.url = expandUrl(run, endpoint.getUrl());
                 pending.timeoutMs = endpoint.getTimeoutMs();
                 pending.eventId = UUID.randomUUID().toString();
@@ -255,8 +254,9 @@ public final class StageOutbox {
         MEMORY.put(key(run), store);
         File file = storeFile(run);
         File parent = file.getParentFile();
-        if (parent != null) {
-            parent.mkdirs();
+        if (parent != null && !parent.isDirectory() && !parent.mkdirs() && !parent.isDirectory()) {
+            LOGGER.log(Level.WARNING, "Unable to create stage outbox directory for " + run.getExternalizableId());
+            return;
         }
         try (Writer writer = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {
             GSON.toJson(store, writer);
@@ -285,7 +285,10 @@ public final class StageOutbox {
                 branch = env.get("GIT_BRANCH");
             }
             return branch;
-        } catch (Exception ex) {
+        } catch (IOException ex) {
+            return null;
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
             return null;
         }
     }
@@ -347,7 +350,6 @@ public final class StageOutbox {
     }
 
     static final class Pending {
-        String subscription;
         String url;
         int timeoutMs;
         String eventId;

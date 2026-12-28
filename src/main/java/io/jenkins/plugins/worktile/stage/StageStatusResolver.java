@@ -8,6 +8,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.TimeoutException;
 import org.jenkinsci.plugins.pipeline.modeldefinition.actions.ExecutionModelAction;
 import org.jenkinsci.plugins.pipeline.modeldefinition.ast.ModelASTStage;
 import org.jenkinsci.plugins.pipeline.modeldefinition.ast.ModelASTStages;
@@ -215,7 +216,12 @@ public final class StageStatusResolver {
                     ids.add(execution.getId());
                 }
             }
-        } catch (Exception ignored) {
+        } catch (IOException ignored) {
+            return ids;
+        } catch (InterruptedException ignored) {
+            Thread.currentThread().interrupt();
+            return ids;
+        } catch (TimeoutException ignored) {
             return ids;
         }
         return ids;
@@ -276,8 +282,12 @@ public final class StageStatusResolver {
     }
 
     private static FlowNode node(WorkflowRun run, String id) {
+        FlowExecution execution = run.getExecution();
+        if (execution == null) {
+            return null;
+        }
         try {
-            return run.getExecution() == null ? null : run.getExecution().getNode(id);
+            return execution.getNode(id);
         } catch (IOException ex) {
             return null;
         }

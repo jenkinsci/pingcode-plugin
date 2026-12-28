@@ -39,9 +39,6 @@ public final class StageGraphListener implements GraphListener {
         }
         try {
             FlowExecution execution = node.getExecution();
-            if (execution == null) {
-                return null;
-            }
             FlowExecutionOwner owner = execution.getOwner();
             if (owner == null || owner.getExecutable() == null) {
                 return null;
