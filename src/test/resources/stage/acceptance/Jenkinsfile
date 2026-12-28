@@ -1,0 +1,22 @@
+pipeline {
+  agent any
+  stages {
+    stage('编译') {
+      steps {
+        echo 'compile-start'
+      }
+    }
+    stage('生产部署') {
+      steps {
+        echo 'deploy-success'
+      }
+    }
+    stage('归档') {
+      steps {
+        echo 'archive-start'
+        sleep 4
+        echo 'archive-done'
+      }
+    }
+  }
+}

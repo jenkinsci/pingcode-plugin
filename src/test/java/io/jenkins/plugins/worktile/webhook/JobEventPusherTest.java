@@ -60,6 +60,16 @@ public class JobEventPusherTest {
                 new JobEventWebhookEndpoint("started", "https://h.example/x", 1000, 0, ".*");
         assertTrue(started.matchesPhase("STARTED"));
         assertFalse(started.matchesPhase("COMPLETED"));
+
+        JobEventWebhookEndpoint stage =
+                new JobEventWebhookEndpoint("pipeline_stage", "https://h.example/x", 1000, 0, ".*");
+        assertFalse(stage.matchesPhase("QUEUED"));
+        assertFalse(stage.matchesPhase("STARTED"));
+        assertFalse(stage.matchesPhase("COMPLETED"));
+        assertFalse(stage.matchesPhase("FINALIZED"));
+        assertTrue(stage.matchesStageEvent());
+        assertFalse(all.matchesStageEvent());
+        assertFalse(started.matchesStageEvent());
     }
 
     @Test

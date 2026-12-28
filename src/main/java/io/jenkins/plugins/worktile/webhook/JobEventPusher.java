@@ -131,6 +131,9 @@ public final class JobEventPusher {
             if (endpoint == null || !endpoint.isConfigured()) {
                 continue;
             }
+            if (endpoint.matchesStageEvent()) {
+                continue;
+            }
             if (!manual && !endpoint.matchesPhase(phase)) {
                 info(wtLogger,
                         "Skip job event " + phase + " for " + endpoint.getUrl()

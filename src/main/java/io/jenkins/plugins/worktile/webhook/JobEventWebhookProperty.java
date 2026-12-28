@@ -30,6 +30,17 @@ public class JobEventWebhookProperty extends JobProperty<Job<?, ?>> {
         return Collections.unmodifiableList(endpoints);
     }
 
+    @Nonnull
+    public List<JobEventWebhookEndpoint> getStageEndpoints() {
+        List<JobEventWebhookEndpoint> stageEndpoints = new ArrayList<>();
+        for (JobEventWebhookEndpoint endpoint : endpoints) {
+            if (endpoint != null && endpoint.isConfigured() && endpoint.matchesStageEvent()) {
+                stageEndpoints.add(endpoint);
+            }
+        }
+        return Collections.unmodifiableList(stageEndpoints);
+    }
+
     @CheckForNull
     public static JobEventWebhookProperty of(Job<?, ?> job) {
         if (job == null) {

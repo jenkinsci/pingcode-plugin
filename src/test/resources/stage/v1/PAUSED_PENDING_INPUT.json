@@ -1,0 +1,20 @@
+{
+  "event_type": "pipeline_stage_status_changed",
+  "version": 1,
+  "event_id": "00000000-0000-4000-8000-000000000003",
+  "timestamp": 1797811200000,
+  "job": {
+    "full_name": "team/Athena-Backend",
+    "name": "Athena-Backend"
+  },
+  "build": {
+    "number": 120,
+    "full_url": "https://jenkins.example/job/team/job/Athena-Backend/120/"
+  },
+  "stage": {
+    "node_id": "6",
+    "name": "ask",
+    "status": "PAUSED_PENDING_INPUT",
+    "sequence": 2
+  }
+}
