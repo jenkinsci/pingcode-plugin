@@ -8,7 +8,7 @@
     <f:description>
       Paste webhook URLs from PingCode Flow Jenkins trigger elements.
       Each Flow rule has its own URL — add one endpoint per rule.
-      Events are posted as Notification-compatible JSON. Failed posts are logged and do not fail the run.
+      Endpoints subscribed to Pipeline Stage post top-level stage status changes. Failed posts are logged and do not fail the run.
     </f:description>
   </f:section>
 </j:jelly>

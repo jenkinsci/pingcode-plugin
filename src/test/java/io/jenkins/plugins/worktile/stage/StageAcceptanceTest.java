@@ -79,9 +79,7 @@ public class StageAcceptanceTest {
         assertTrue(deploySuccessAt <= archiveStartedAt);
         assertEquals(1, countStatus("生产部署", "SUCCESS"));
         assertEquals(0, countStageNamed("branch"));
-        for (String body : snapshot(legacyHook.bodies)) {
-            assertFalse(body.contains("pipeline_stage_status_changed"));
-        }
+        assertTrue(legacyHook.bodies.isEmpty());
     }
 
     @Test public void anyStageEventsStayOnTheSelectedJob() throws Exception {

@@ -39,43 +39,46 @@ public class JobEventPusherTest {
 
     @Test
     public void endpointRejectsBlankUrl() {
-        assertFalse(new JobEventWebhookEndpoint("all", "  ", 1000, 0, ".*").isConfigured());
+        assertFalse(new JobEventWebhookEndpoint("pipeline_stage", "  ", 1000, 0, ".*").isConfigured());
     }
 
     @Test
-    public void matchesPhaseAllAndSpecific() {
-        JobEventWebhookEndpoint all =
+    public void onlyPipelineStageReceivesEvents() {
+        JobEventWebhookEndpoint legacy =
                 new JobEventWebhookEndpoint("all", "https://h.example/x", 1000, 0, ".*");
-        assertTrue(all.matchesPhase("QUEUED"));
-        assertTrue(all.matchesPhase("STARTED"));
-        assertTrue(all.matchesPhase("COMPLETED"));
-        assertTrue(all.matchesPhase("FINALIZED"));
-
-        JobEventWebhookEndpoint queued =
-                new JobEventWebhookEndpoint("queued", "https://h.example/x", 1000, 0, ".*");
-        assertTrue(queued.matchesPhase("QUEUED"));
-        assertFalse(queued.matchesPhase("STARTED"));
+        assertFalse(legacy.matchesStageEvent());
+        assertFalse(legacy.matchesPhase("QUEUED"));
+        assertFalse(legacy.matchesPhase("STARTED"));
+        assertFalse(legacy.matchesPhase("COMPLETED"));
+        assertFalse(legacy.matchesPhase("FINALIZED"));
 
         JobEventWebhookEndpoint started =
                 new JobEventWebhookEndpoint("started", "https://h.example/x", 1000, 0, ".*");
-        assertTrue(started.matchesPhase("STARTED"));
-        assertFalse(started.matchesPhase("COMPLETED"));
+        assertFalse(started.matchesStageEvent());
+        assertFalse(started.matchesPhase("STARTED"));
 
         JobEventWebhookEndpoint stage =
                 new JobEventWebhookEndpoint("pipeline_stage", "https://h.example/x", 1000, 0, ".*");
+        assertTrue(stage.matchesStageEvent());
         assertFalse(stage.matchesPhase("QUEUED"));
         assertFalse(stage.matchesPhase("STARTED"));
         assertFalse(stage.matchesPhase("COMPLETED"));
         assertFalse(stage.matchesPhase("FINALIZED"));
-        assertTrue(stage.matchesStageEvent());
-        assertFalse(all.matchesStageEvent());
-        assertFalse(started.matchesStageEvent());
+    }
+
+    @Test
+    public void eventDropdownOnlyHasPipelineStage() {
+        hudson.util.ListBoxModel model =
+                new JobEventWebhookEndpoint.DescriptorImpl().doFillEventItems();
+        assertEquals(1, model.size());
+        assertEquals("Pipeline Stage", model.get(0).name);
+        assertEquals(JobEventWebhookEndpoint.STAGE_EVENT, model.get(0).value);
     }
 
     @Test
     public void matchesBranchRegex() {
         JobEventWebhookEndpoint mainOnly =
-                new JobEventWebhookEndpoint("all", "https://h.example/x", 1000, 0, "main");
+                new JobEventWebhookEndpoint("pipeline_stage", "https://h.example/x", 1000, 0, "main");
         assertTrue(mainOnly.matchesBranch("main"));
         assertTrue(mainOnly.matchesBranch("origin/main"));
         assertFalse(mainOnly.matchesBranch("feature/x"));

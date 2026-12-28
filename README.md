@@ -4,6 +4,8 @@
 
 PingCode Plugin is an open source Jenkins plugin that can connect your builds and deployments with your Projects in PingCode. With this simple but powerful tool, you will keep updates about what happened on Jenkins, your builds and deployments, associated with your user stories, tasks and defects in real-time without leaving PingCode.
 
+The plugin can also post Pipeline stage status changes to PingCode Flow webhook URLs, so Flow can react when a top-level Jenkins stage changes.
+
 ## Install
 
 ### Jenkins Marketplace
@@ -242,6 +244,37 @@ Get views in PingCode agile project about what’s happening and insights with y
 
 - Build
 - Deployment
+
+### Pipeline stage webhooks (PingCode Flow)
+
+Post top-level Pipeline stage status changes to PingCode Flow webhook URLs.
+This is independent of build/deploy record sync.
+
+Configure webhook endpoints on the Pipeline Job. After that, stage status changes are posted automatically.
+
+#### Get the webhook URL from Flow
+
+1. In PingCode Flow, open the Jenkins Pipeline stage trigger element in your rule.
+2. Find the **Webhook URL** field and copy it.
+
+#### Configure endpoints on the Job
+
+1. Open the Job → **Configure**.
+2. Find **PingCode: Job event webhooks**.
+3. Click **Add Endpoint** and paste the webhook URL copied from Flow.
+4. Enter the following information:
+
+   - `Event` - Pipeline Stage. This is the only available event.
+   - `URL` - Required. Where to send messages (the Flow webhook URL).
+   - `Timeout` - Optional. Timeout in ms. Default `30000`.
+   - `Retries` - Optional. Extra attempts after failure. Default `0`.
+   - `Branch` - Optional. Notify on matching branches only (regex). Default `.*`.
+
+   ![PingCode Job event webhooks endpoints](docs/images/job-event-webhooks-endpoints.png)
+
+5. Save.
+
+Stage events cover top-level stages only. Status values are `QUEUED`, `IN_PROGRESS`, `PAUSED_PENDING_INPUT`, `SUCCESS`, `FAILURE`, `UNSTABLE`, `ABORTED`, and `NOT_EXECUTED`.
 
 If you have any questions, please visit [https://pingcode.com/](https://pingcode.com/) and they will route it to the correct team to help you.
 
