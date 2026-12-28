@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import jenkins.model.Jenkins;
+import jenkins.security.stapler.StaplerAccessibleType;
 import org.jenkinsci.plugins.workflow.job.WorkflowJob;
 import org.kohsuke.stapler.QueryParameter;
 import org.kohsuke.stapler.StaplerRequest;
@@ -24,16 +25,14 @@ public final class StageQueryAction implements RootAction {
 
     public Api getApi() { return new Api(); }
 
+    @StaplerAccessibleType
     public static final class Api {
         public V1 getV1() { return new V1(); }
     }
 
+    @StaplerAccessibleType
     public static final class V1 {
-        public Stages getStages() { return new Stages(); }
-    }
-
-    public static final class Stages {
-        public void doIndex(StaplerRequest request, StaplerResponse response,
+        public void doStages(StaplerRequest request, StaplerResponse response,
                 @QueryParameter("job_full_name") String fullName) throws IOException, InterruptedException {
             if (!"GET".equals(request.getMethod())) {
                 error(response, 405, "METHOD_NOT_ALLOWED");

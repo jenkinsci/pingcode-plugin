@@ -4,6 +4,10 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.io.PrintWriter;
 import java.io.File;
+import java.io.InputStream;
+import java.io.ByteArrayOutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import hudson.plugins.git.GitSCM;
@@ -136,6 +140,25 @@ public class StageQueryTest {
         assertUnsupported("pipeline { agent any; stages { stage('x') {");
     }
 
+    @Test public void httpGetWithoutTrailingSlashReturnsStages() throws Exception {
+        WorkflowJob job = j.jenkins.createProject(WorkflowJob.class, "team");
+        job.setDefinition(new CpsFlowDefinition("pipeline { agent any; stages { stage('build') { steps { echo 'x' } } } }", true));
+        HttpURLConnection connection = (HttpURLConnection) new URL(j.getURL(),
+                "pingcode/api/v1/stages?job_full_name=team").openConnection();
+        connection.setInstanceFollowRedirects(false);
+        connection.setRequestMethod("GET");
+        assertEquals(200, connection.getResponseCode());
+        assertEquals("{\"job_full_name\":\"team\",\"stages\":[{\"name\":\"build\"}]}", read(connection.getInputStream()));
+    }
+
+    private static String read(InputStream input) throws Exception {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        byte[] buffer = new byte[256];
+        int n;
+        while ((n = input.read(buffer)) >= 0) output.write(buffer, 0, n);
+        return new String(output.toByteArray(), StandardCharsets.UTF_8);
+    }
+
     @Test public void endpointReturnsNamesAndSafeErrors() throws Exception {
         WorkflowJob job = j.jenkins.createProject(WorkflowJob.class, "team");
         job.setDefinition(new CpsFlowDefinition("pipeline { agent any; stages { stage('build') { steps { echo 'x' } } } }", true));
@@ -144,13 +167,13 @@ public class StageQueryTest {
         when(ok.getWriter()).thenReturn(new PrintWriter(success));
         StaplerRequest request = mock(StaplerRequest.class);
         when(request.getMethod()).thenReturn("GET");
-        new StageQueryAction.Stages().doIndex(request, ok, job.getFullName());
+        new StageQueryAction.V1().doStages(request, ok, job.getFullName());
         assertEquals("{\"job_full_name\":\"team\",\"stages\":[{\"name\":\"build\"}]}", success.toString());
 
         StringWriter missing = new StringWriter();
         StaplerResponse notFound = mock(StaplerResponse.class);
         when(notFound.getWriter()).thenReturn(new PrintWriter(missing));
-        new StageQueryAction.Stages().doIndex(request, notFound, "unknown");
+        new StageQueryAction.V1().doStages(request, notFound, "unknown");
         verify(notFound).setStatus(404);
         assertEquals("{\"error_code\":\"JOB_NOT_FOUND\"}", missing.toString());
 
@@ -158,7 +181,7 @@ public class StageQueryTest {
         StringWriter invalid = new StringWriter();
         StaplerResponse unsupported = mock(StaplerResponse.class);
         when(unsupported.getWriter()).thenReturn(new PrintWriter(invalid));
-        new StageQueryAction.Stages().doIndex(request, unsupported, job.getFullName());
+        new StageQueryAction.V1().doStages(request, unsupported, job.getFullName());
         verify(unsupported).setStatus(422);
         assertEquals("{\"error_code\":\"UNSUPPORTED_DEFINITION\"}", invalid.toString());
     }
@@ -187,7 +210,7 @@ public class StageQueryTest {
         when(response.getWriter()).thenReturn(new PrintWriter(body));
         StaplerRequest request = mock(StaplerRequest.class);
         when(request.getMethod()).thenReturn("GET");
-        new StageQueryAction.Stages().doIndex(request, response, fullName);
+        new StageQueryAction.V1().doStages(request, response, fullName);
         verify(response).setStatus(status);
         assertEquals("{\"error_code\":\"" + code + "\"}", body.toString());
     }
